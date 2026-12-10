@@ -14,14 +14,23 @@
  * en modo estricto, así que no hace falta escribir "use strict".
  */
 
-import { leer, estaVacio, longitudCorrecta, PATRON_LETRAS } from "./utils.js";
+import {
+    leer,
+    estaVacio,
+    longitudCorrecta,
+    calcularMinimo,
+    calcularMaximo,
+    crearMensajeLongitud,
+    PATRON_LETRAS,
+} from "./utils.js";
 
 /**
  * Valida un texto de tipo nombre o apellidos.
  *
- * Los límites de longitud se leen de los atributos minlength y maxlength del HTML.
- * Si el atributo no existe, campo.minLength y campo.maxLength valen -1;
- * en ese caso se usa 0 como mínimo e Infinity como máximo.
+ * Los límites de longitud se leen de los atributos minlength y maxlength del HTML
+ * con calcularMinimo y calcularMaximo (utils.js). Si falta el atributo:
+ * - mínimo: 1 si el campo es obligatorio (required), 0 si es opcional;
+ * - máximo: LONGITUD_MAXIMA (255).
  *
  * Comprueba, en este orden:
  * 1. si está vacío: es un error si el campo es obligatorio (required);
@@ -42,8 +51,8 @@ import { leer, estaVacio, longitudCorrecta, PATRON_LETRAS } from "./utils.js";
  */
 export function validarTexto(campo) {
     const texto = leer(campo);
-    const minimo = campo.minLength > 0 ? campo.minLength : 0;
-    const maximo = campo.maxLength > 0 ? campo.maxLength : Infinity;
+    const minimo = calcularMinimo(campo);
+    const maximo = calcularMaximo(campo);
 
     if (campo.required && estaVacio(texto)) {
         return "campo obligatorio";
@@ -54,7 +63,7 @@ export function validarTexto(campo) {
     }
 
     if (!longitudCorrecta(texto, minimo, maximo)) {
-        return "debe tener entre " + minimo + " y " + maximo + " caracteres";
+        return crearMensajeLongitud(minimo, maximo);
     }
 
     if (!PATRON_LETRAS.test(texto)) {

@@ -14,6 +14,7 @@
 // Si ese campo es correcto, borraría el error que acabamos de mostrar.
 // Para evitarlo se levanta una "bandera" mientras se llama a focus().
 
+// ToDo probar también con Unicode (/^[\p{L}\s'-]+$/u)
 const PATRON_LETRAS = /^[a-zA-ZáéíóúÁÉÍÓÚàèòÀÈÒïÏüÜñÑçÇ' -]+$/;
 const PATRON_TELEFONO = /^[6789]\d{8}$/;
 const PATRON_CP = /^(0[1-9]|[1-4][0-9]|5[0-2])[0-9]{3}$/;

@@ -1,23 +1,61 @@
 /**
  * @file utils.js
- *
- * Funciones pequeñas que usan las funciones de validación de cada campo.
+ * Constantes y funciones pequeñas que usan las funciones de validación.
  * No tocan la página: reciben un dato y devuelven un resultado.
  *
- * Antes estaban repetidas en
- *  validarNombre.js,
- *  validarTelefono.js y
- *  validarCp.js.
+ * - Los patrones (expresiones regulares) de todos los campos.
+ * - leer, estaVacio y longitudCorrecta.
  *
- * Ahora el código está implementado una sola vez aquí,
- *      y cada script importa las que necesita:
+ * Cada archivo importa solo lo que necesita, por ejemplo:
+ *   import { leer, estaVacio, PATRON_TELEFONO } from "./utils.js";
  *
- *   import { leer, estaVacio } from "./utils.js";
+ * Es un módulo (se carga con type="module" o con import): funciona siempre
+ * en modo estricto, así que no hace falta escribir "use strict".
  */
 
+// ─────────────────────────────────────────────────────────────
+//      --- Patrones de validación ---
+// ─────────────────────────────────────────────────────────────
+
 /**
- *  función leer()
+ * Letras (con tildes, diéresis, ñ y ç), espacios, guiones y apóstrofos.
+ * @type {RegExp}
+ */
+export const PATRON_LETRAS = /^[a-zA-ZáéíóúÁÉÍÓÚàèòÀÈÒïÏüÜñÑçÇ' -]+$/;
+
+/**
+ * 9 dígitos; el primero es 6, 7, 8 o 9.
+ * - ^      → empieza aquí: nada antes.
+ * - [6789] → el primer carácter es un 6, un 7, un 8 o un 9.
+ * - \d{8}  → después, exactamente 8 dígitos (\d = un dígito del 0 al 9).
+ * - $      → termina aquí: nada después. En total, 9 dígitos.
  *
+ * Ojo: el HTML tiene maxlength="9". Si el usuario pega "612 345 678",
+ * el navegador lo corta a "612 345 6" ANTES de que se ejecute este código,
+ * y el patrón falla en el espacio.
+ * @type {RegExp}
+ */
+export const PATRON_TELEFONO = /^[6789]\d{8}$/;
+
+/**
+ * 5 dígitos; los dos primeros son una provincia: de 01 a 52.
+ * - ^                           → empieza aquí: nada antes.
+ * - (0[1-9]|[1-4][0-9]|5[0-2])  → la provincia: 01-09, 10-49 o 50-52.
+ *                                  La barra | significa «o».
+ * - [0-9]{3}                    → después, exactamente 3 dígitos.
+ * - $                           → termina aquí: nada después. En total, 5 dígitos.
+ *
+ * Ojo: en el HTML el campo es type="text" con inputmode="numeric", NO type="number".
+ * Un number perdería el cero inicial: "08001" se convertiría en 8001.
+ * @type {RegExp}
+ */
+export const PATRON_CP = /^(0[1-9]|[1-4][0-9]|5[0-2])[0-9]{3}$/;
+
+// ─────────────────────────────────────────────────────────────
+//      --- Funciones auxiliares ---
+// ─────────────────────────────────────────────────────────────
+
+/**
  * Lee el texto escrito en un campo, sin espacios al principio ni al final.
  * El campo no se modifica: solo se devuelve una copia recortada.
  *
@@ -40,7 +78,6 @@ export function leer(campo) {
  * estaVacio("");    // true
  * estaVacio("ana"); // false
  */
-
 export function estaVacio(texto) {
     return texto === "";
 }

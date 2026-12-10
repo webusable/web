@@ -1,71 +1,51 @@
 /**
- * @file formularios/tutorial/inscripcion.js
+ * @file inscripcion.js
  * Validación del formulario de inscripción: #nombre, #apellidos, #telefono y #cp.
- * Une en un solo script lo que antes estaba en validarNombre.js,
- * validarTelefono.js y validarCp.js.
+ * Es el único script que se carga desde inscripcion.html.
  *
  * - Muestra UN solo error (el primero) en <output id="errores">.
  * - Marca cada campo validado con aria-invalid="true" (error) o "false" (correcto).
  *   El color de fondo (rojo o verde claro) lo pone formularios.css.
  * - Se valida al enviar (submit) y al salir de cada campo (focusout).
  * - En el HTML, cada campo lleva una clase según su TIPO de validación:
- *   nombre y apellidos → class="validar-texto"
- *   teléfono           → class="validar-telefono"
- *   código postal      → class="validar-cp"
+ *   nombre y apellidos → class="validar-texto"     → validarTexto.js
+ *   teléfono           → class="validar-telefono"  → validarTelefono.js
+ *   código postal      → class="validar-cp"        → validarCp.js
+ *
+ * Las reglas de cada campo están en su propio archivo; los patrones y las
+ * funciones pequeñas (leer, estaVacio…), en utils.js.
  *
  * Reglas del script:
  * - Todas las funciones se declaran con "function" y tienen nombre.
  * - Las funciones flecha (=>) solo se usan en los eventos.
  * - Las constantes y variables se declaran al principio del script
  *   y al principio de cada función.
+ *
+ * Es un módulo (se carga con type="module" o con import): funciona siempre
+ * en modo estricto, así que no hace falta escribir "use strict".
  */
+
+// ─────────────────────────────────────────────────────────────
+//      --- Importaciones ---
+// ─────────────────────────────────────────────────────────────
+
+import { validarTexto } from "./validar/validarTexto.js";
+import { validarTelefono } from "./validar/validarTelefono.js";
+import { validarCp } from "./validar/validarCp.js";
 
 // ─────────────────────────────────────────────────────────────
 //      --- Constantes y variables del script ---
 // ─────────────────────────────────────────────────────────────
 
 /**
- * Letras (con tildes, diéresis, ñ y ç), espacios, guiones y apóstrofos.
- * @type {RegExp}
- */
-const PATRON_LETRAS = /^[a-zA-ZáéíóúÁÉÍÓÚàèòÀÈÒïÏüÜñÑçÇ' -]+$/;
-
-/**
- * 9 dígitos; el primero es 6, 7, 8 o 9.
- * - ^      → empieza aquí: nada antes.
- * - [6789] → el primer carácter es un 6, un 7, un 8 o un 9.
- * - \d{8}  → después, exactamente 8 dígitos (\d = un dígito del 0 al 9).
- * - $      → termina aquí: nada después. En total, 9 dígitos.
- *
- * Ojo: el HTML tiene maxlength="9". Si el usuario pega "612 345 678",
- * el navegador lo corta a "612 345 6" ANTES de que se ejecute este código,
- * y el patrón falla en el espacio.
- * @type {RegExp}
- */
-const PATRON_TELEFONO = /^[6789]\d{8}$/;
-
-/**
- * 5 dígitos; los dos primeros son una provincia: de 01 a 52.
- * - ^                           → empieza aquí: nada antes.
- * - (0[1-9]|[1-4][0-9]|5[0-2])  → la provincia: 01-09, 10-49 o 50-52.
- *                                  La barra | significa «o».
- * - [0-9]{3}                    → después, exactamente 3 dígitos.
- * - $                           → termina aquí: nada después. En total, 5 dígitos.
- *
- * Ojo: en el HTML el campo es type="text" con inputmode="numeric", NO type="number".
- * Un number perdería el cero inicial: "08001" se convertiría en 8001.
- * @type {RegExp}
- */
-const PATRON_CP = /^(0[1-9]|[1-4][0-9]|5[0-2])[0-9]{3}$/;
-
-/**
  * Tabla que une cada clase del HTML con la función que la valida.
  * La función va SIN paréntesis: se guarda, no se ejecuta.
- * Se puede nombrar aquí aunque esté escrita más abajo: las funciones
- * declaradas con "function" existen desde que empieza el script (hoisting).
+ * Las tres funciones llegan con import, que se resuelve antes de ejecutar
+ * nada: por eso la tabla ya puede usarlas aquí arriba.
  *
- * Para validar un campo nuevo: se escribe su función, se añade aquí una fila
- * con su clase y se pone esa clase al campo en el HTML.
+ * Para validar un campo nuevo: se escribe su archivo con una función que
+ * devuelva "" o el mensaje, se importa arriba, se añade aquí una fila con
+ * su clase y se pone esa clase al campo en el HTML.
  * @type {{clase: string, validar: function(HTMLInputElement): string}[]}
  */
 const VALIDACIONES = [
@@ -82,50 +62,8 @@ const VALIDACIONES = [
 let enfocandoPorError = false;
 
 // ─────────────────────────────────────────────────────────────
-//      --- Funciones auxiliares ---
+//      --- Buscar errores ---
 // ─────────────────────────────────────────────────────────────
-
-/**
- * Lee el texto escrito en un campo, sin espacios al principio ni al final.
- * El campo no se modifica: solo se devuelve una copia recortada.
- *
- * @param {HTMLInputElement} campo - Campo del formulario.
- * @returns {string} El valor del campo sin espacios en los extremos.
- * @example
- * // campo.value = "   ana "
- * leer(campo); // "ana"
- */
-function leer(campo) {
-    return campo.value.trim();
-}
-
-/**
- * Indica si un texto está vacío.
- *
- * @param {string} texto - Texto que se comprueba.
- * @returns {boolean} true si el texto es "".
- * @example
- * estaVacio("");    // true
- * estaVacio("ana"); // false
- */
-function estaVacio(texto) {
-    return texto === "";
-}
-
-/**
- * Indica si la longitud de un texto está entre un mínimo y un máximo (ambos incluidos).
- *
- * @param {string} texto - Texto que se comprueba.
- * @param {number} minimo - Número mínimo de caracteres.
- * @param {number} maximo - Número máximo de caracteres.
- * @returns {boolean} true si la longitud está dentro de los límites.
- * @example
- * longitudCorrecta("ana", 2, 50); // true
- * longitudCorrecta("a", 2, 50);   // false
- */
-function longitudCorrecta(texto, minimo, maximo) {
-    return texto.length >= minimo && texto.length <= maximo;
-}
 
 /**
  * Indica si un campo tiene alguna función de validación en la tabla VALIDACIONES.
@@ -149,119 +87,6 @@ function tieneValidacion(campo) {
 
     return false;
 }
-
-// ─────────────────────────────────────────────────────────────
-//      --- Funciones de validación ---
-//      Una por tipo de campo. Devuelven el mensaje de error, o "" si es correcto.
-// ─────────────────────────────────────────────────────────────
-
-/**
- * Valida un campo de texto de tipo nombre o apellidos (class="validar-texto").
- *
- * Los límites de longitud se leen de los atributos minlength y maxlength del HTML.
- * Si el atributo no existe, campo.minLength y campo.maxLength valen -1;
- * en ese caso se usa 0 como mínimo e Infinity como máximo.
- *
- * Comprueba, en este orden:
- * 1. que no esté vacío;
- * 2. que la longitud esté entre minlength y maxlength;
- * 3. que solo tenga letras, espacios, guiones y apóstrofos.
- *
- * @param {HTMLInputElement} campo - Campo #nombre o #apellidos.
- * @returns {string} El mensaje del primer error, o "" si el campo es correcto.
- * @example
- * // <input id="nombre" minlength="2" maxlength="50">
- * // campo.value = "   ana "
- * validarTexto(campo); // ""
- * // campo.value = "Ana3"
- * validarTexto(campo); // "solo puede tener letras, espacios, guiones y apóstrofos"
- */
-function validarTexto(campo) {
-    const texto = leer(campo);
-    const minimo = campo.minLength > 0 ? campo.minLength : 0;
-    const maximo = campo.maxLength > 0 ? campo.maxLength : Infinity;
-
-    if (estaVacio(texto)) {
-        return "campo obligatorio";
-    }
-
-    if (!longitudCorrecta(texto, minimo, maximo)) {
-        return "debe tener entre " + minimo + " y " + maximo + " caracteres";
-    }
-
-    if (!PATRON_LETRAS.test(texto)) {
-        return "solo puede tener letras, espacios, guiones y apóstrofos";
-    }
-
-    return "";
-}
-
-/**
- * Valida un número de teléfono español sin prefijo ni espacios (class="validar-telefono").
- *
- * Comprueba, en este orden:
- * 1. que no esté vacío;
- * 2. que sean 9 dígitos y el primero sea 6, 7, 8 o 9.
- *
- * La longitud la controla el patrón ({8} después del primer dígito):
- * a diferencia de validarTexto, esta función no lee maxlength.
- *
- * @param {HTMLInputElement} campo - Campo #telefono.
- * @returns {string} El mensaje del primer error, o "" si el campo es correcto.
- * @example
- * // campo.value = "612345678"
- * validarTelefono(campo); // ""
- * // campo.value = "512345678"
- * validarTelefono(campo); // "debe tener 9 dígitos y empezar por 6, 7, 8 o 9"
- */
-function validarTelefono(campo) {
-    const texto = leer(campo);
-
-    if (estaVacio(texto)) {
-        return "campo obligatorio";
-    }
-
-    if (!PATRON_TELEFONO.test(texto)) {
-        return "debe tener 9 dígitos y empezar por 6, 7, 8 o 9";
-    }
-
-    return "";
-}
-
-/**
- * Valida un código postal español (class="validar-cp").
- *
- * Comprueba, en este orden:
- * 1. que no esté vacío;
- * 2. que sean 5 dígitos y los dos primeros estén entre 01 y 52.
- *
- * La longitud la controla el patrón: esta función no lee maxlength.
- *
- * @param {HTMLInputElement} campo - Campo #cp.
- * @returns {string} El mensaje del primer error, o "" si el campo es correcto.
- * @example
- * // campo.value = "28001"
- * validarCp(campo); // ""
- * // campo.value = "53001"
- * validarCp(campo); // "debe tener 5 dígitos y empezar por 01 a 52"
- */
-function validarCp(campo) {
-    const texto = leer(campo);
-
-    if (estaVacio(texto)) {
-        return "campo obligatorio";
-    }
-
-    if (!PATRON_CP.test(texto)) {
-        return "debe tener 5 dígitos y empezar por 01 a 52";
-    }
-
-    return "";
-}
-
-// ─────────────────────────────────────────────────────────────
-//      --- Buscar errores ---
-// ─────────────────────────────────────────────────────────────
 
 /**
  * Devuelve el primer error de UN campo.

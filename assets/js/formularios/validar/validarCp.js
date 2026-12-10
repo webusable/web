@@ -20,12 +20,14 @@ import { leer, estaVacio, PATRON_CP } from "./utils.js";
  * Valida un código postal español.
  *
  * Comprueba, en este orden:
- * 1. que no esté vacío;
+ * 1. si está vacío: es un error si el campo es obligatorio (required);
+ *    si es opcional, es correcto y no se comprueba nada más;
  * 2. que sean 5 dígitos y los dos primeros estén entre 01 y 52.
  *
  * La longitud la controla el patrón: esta función no lee maxlength.
  *
- * @param {HTMLInputElement} campo - Campo del formulario. Solo se usa su valor (campo.value).
+ * @param {HTMLInputElement} campo - Campo del formulario. Se usan su valor (campo.value)
+ *   y si es obligatorio (campo.required).
  * @returns {string} El mensaje del primer error, o "" si el campo es correcto.
  * @example
  * // campo.value = "28001"
@@ -36,8 +38,12 @@ import { leer, estaVacio, PATRON_CP } from "./utils.js";
 export function validarCp(campo) {
     const texto = leer(campo);
 
-    if (estaVacio(texto)) {
+    if (campo.required && estaVacio(texto)) {
         return "campo obligatorio";
+    }
+
+    if (estaVacio(texto)) {
+        return ""; // opcional y vacío: no hay nada más que comprobar
     }
 
     if (!PATRON_CP.test(texto)) {

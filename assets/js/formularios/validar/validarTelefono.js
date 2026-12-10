@@ -20,13 +20,15 @@ import { leer, estaVacio, PATRON_TELEFONO } from "./utils.js";
  * Valida un número de teléfono español sin prefijo ni espacios.
  *
  * Comprueba, en este orden:
- * 1. que no esté vacío;
+ * 1. si está vacío: es un error si el campo es obligatorio (required);
+ *    si es opcional, es correcto y no se comprueba nada más;
  * 2. que sean 9 dígitos y el primero sea 6, 7, 8 o 9.
  *
  * La longitud la controla el patrón ({8} después del primer dígito):
  * a diferencia de validarTexto, esta función no lee maxlength.
  *
- * @param {HTMLInputElement} campo - Campo del formulario. Solo se usa su valor (campo.value).
+ * @param {HTMLInputElement} campo - Campo del formulario. Se usan su valor (campo.value)
+ *   y si es obligatorio (campo.required).
  * @returns {string} El mensaje del primer error, o "" si el campo es correcto.
  * @example
  * // campo.value = "612345678"
@@ -37,8 +39,12 @@ import { leer, estaVacio, PATRON_TELEFONO } from "./utils.js";
 export function validarTelefono(campo) {
     const texto = leer(campo);
 
-    if (estaVacio(texto)) {
+    if (campo.required && estaVacio(texto)) {
         return "campo obligatorio";
+    }
+
+    if (estaVacio(texto)) {
+        return ""; // opcional y vacío: no hay nada más que comprobar
     }
 
     if (!PATRON_TELEFONO.test(texto)) {

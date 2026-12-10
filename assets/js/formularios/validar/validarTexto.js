@@ -24,12 +24,14 @@ import { leer, estaVacio, longitudCorrecta, PATRON_LETRAS } from "./utils.js";
  * en ese caso se usa 0 como mínimo e Infinity como máximo.
  *
  * Comprueba, en este orden:
- * 1. que no esté vacío;
+ * 1. si está vacío: es un error si el campo es obligatorio (required);
+ *    si es opcional, es correcto y no se comprueba nada más;
  * 2. que la longitud esté entre minlength y maxlength;
  * 3. que solo tenga letras, espacios, guiones y apóstrofos.
  *
- * @param {HTMLInputElement} campo - Campo del formulario. Se usan su valor (campo.value)
- *   y sus atributos minlength y maxlength (campo.minLength, campo.maxLength).
+ * @param {HTMLInputElement} campo - Campo del formulario. Se usan su valor (campo.value),
+ *   si es obligatorio (campo.required) y sus atributos minlength y maxlength
+ *   (campo.minLength, campo.maxLength).
  * @returns {string} El mensaje del primer error, o "" si el campo es correcto.
  * @example
  * // <input id="nombre" minlength="2" maxlength="50">
@@ -43,8 +45,12 @@ export function validarTexto(campo) {
     const minimo = campo.minLength > 0 ? campo.minLength : 0;
     const maximo = campo.maxLength > 0 ? campo.maxLength : Infinity;
 
-    if (estaVacio(texto)) {
+    if (campo.required && estaVacio(texto)) {
         return "campo obligatorio";
+    }
+
+    if (estaVacio(texto)) {
+        return ""; // opcional y vacío: no hay nada más que comprobar
     }
 
     if (!longitudCorrecta(texto, minimo, maximo)) {

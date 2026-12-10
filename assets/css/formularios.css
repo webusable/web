@@ -5,6 +5,10 @@ section.textos article {
 form.form {
     /* ---------- Variables locales (pueden moverse a vars.css) ---------- */
     --color-error: #b00020;
+    --color-ok: #1e7a3c;
+    --fondo-error: #fde8e7; /* rojo claro */
+    --fondo-ok: #e6f4ea; /* verde claro */
+    --color-foco: #2d5fa8;
     --fondo-control: hsla(0, 0%, 100%, 0.6);
     --borde-control: 1px solid grey;
     --radio: 5px;
@@ -99,8 +103,23 @@ form.form {
             background-color: lightyellow;
         }
 
+        /* Validación incorrecta: fondo rojo claro (lo marca JS con aria-invalid="true") */
         &[aria-invalid="true"] {
             border: 2px solid var(--color-error);
+            background-color: var(--fondo-error);
+        }
+
+        /* Validación correcta: fondo verde claro (lo marca JS con aria-invalid="false") */
+        &[aria-invalid="false"] {
+            border: 2px solid var(--color-ok);
+            background-color: var(--fondo-ok);
+        }
+
+        /* Un campo ya coloreado no muestra el amarillo del foco:
+           se indica el foco con un contorno para no perderlo de vista */
+        &[aria-invalid]:focus {
+            outline: 3px solid var(--color-foco);
+            outline-offset: 2px;
         }
     }
 

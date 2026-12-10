@@ -22,7 +22,7 @@ const PATRON_CP = /^(0[1-9]|[1-4][0-9]|5[0-2])[0-9]{3}$/;
 let enfocandoPorError = false;
 
 // ─────────────────────────────────────────────────────────────
-// 1. Funciones auxiliares
+//      --- Funciones auxiliares ---
 // ─────────────────────────────────────────────────────────────
 
 // Texto escrito en el campo, sin espacios al principio ni al final
@@ -36,7 +36,7 @@ function estaVacio(texto) {
 }
 
 // ─────────────────────────────────────────────────────────────
-// 2. Funciones de validación
+//      --- Funciones de validación ---
 //    Devuelven el mensaje de error o "" si el campo es correcto
 // ─────────────────────────────────────────────────────────────
 
@@ -93,7 +93,7 @@ function validarCp(campo) {
 }
 
 // ─────────────────────────────────────────────────────────────
-// 3. Lista que une cada clase con su función
+//      --- Lista que une cada clase con su función ---
 // ─────────────────────────────────────────────────────────────
 
 const VALIDACIONES = [
@@ -103,7 +103,7 @@ const VALIDACIONES = [
 ];
 
 // ─────────────────────────────────────────────────────────────
-// 4. Buscar errores
+//      --- Buscar errores ---
 // ─────────────────────────────────────────────────────────────
 
 // Devuelve el primer error de UN campo ("" si no tiene ninguno)
@@ -136,7 +136,7 @@ function buscarPrimerError(formulario) {
 }
 
 // ─────────────────────────────────────────────────────────────
-// 5. Mostrar y borrar el error en la <output>
+//      --- Mostrar y borrar el error en la <output> ---
 // ─────────────────────────────────────────────────────────────
 
 function mostrarError(campo, mensaje) {
@@ -153,10 +153,10 @@ function enfocarCampo(campo) {
     enfocandoPorError = false;
 }
 
-// ─────────────────────────────────────────────────────────────
-// 6. Eventos
-//    Las funciones flecha solo aparecen aquí y llaman a funciones con nombre.
-// ─────────────────────────────────────────────────────────────
+// ──────────────────────────────────────────────────────────────────────────
+//      Eventos
+// Las funciones flecha solo aparecen aquí y llaman a funciones con nombre.
+// ──────────────────────────────────────────────────────────────────────────
 
 // Al pulsar Enviar: muestra el primer error de todo el formulario
 function comprobarFormulario(formulario, evento) {

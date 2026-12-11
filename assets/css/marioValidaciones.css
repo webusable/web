@@ -254,13 +254,128 @@
 }
 
 /* Quien prefiere menos movimiento (ajuste del sistema) no ve animaciones */
+/* ─── La bomba: más errores que vidas al pulsar Enviar ─── */
+
+/* Capa que oscurece la página, con la bomba y el texto en el centro */
+.juego-bomba {
+    position: fixed;
+    inset: 0;
+    z-index: 1999; /* por encima de todo, menos de la ventana «¡BOTARATE!» */
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 24px;
+    background: rgba(0, 0, 0, 0.55);
+}
+
+/* La bomba tiembla mientras arde la mecha */
+.juego-bomba svg {
+    animation: juego-mecha 0.12s steps(2) infinite;
+}
+
+.juego-bomba-texto {
+    margin: 0;
+    padding: 12px 18px;
+    font-family: var(--juego-fuente);
+    font-size: 16px;
+    line-height: 1.8;
+    text-align: center;
+    color: var(--juego-blanco);
+    text-shadow: var(--juego-sombra);
+    background: #141414;
+    border: 4px solid var(--juego-rojo);
+}
+
+/* La explosión crece y se desvanece: igual que DURACION_EXPLOSION en el JS */
+.juego-bomba.explota {
+    background: transparent;
+}
+
+.juego-bomba.explota svg {
+    animation: juego-explosion 0.9s ease-out forwards;
+}
+
+/* Destello blanco de toda la pantalla */
+.juego-destello {
+    position: fixed;
+    inset: 0;
+    z-index: 1998;
+    pointer-events: none;
+    background: #fff;
+    animation: juego-destello 0.5s ease-out forwards;
+}
+
+/* El formulario tiembla con la explosión */
+.juego-terremoto {
+    animation: juego-terremoto 0.5s steps(8);
+}
+
+@keyframes juego-mecha {
+    from {
+        transform: translate(-2px, 0) rotate(-3deg);
+    }
+    to {
+        transform: translate(2px, 0) rotate(3deg);
+    }
+}
+
+@keyframes juego-explosion {
+    from {
+        transform: scale(0.3);
+        opacity: 1;
+    }
+    60% {
+        transform: scale(2.6);
+        opacity: 1;
+    }
+    to {
+        transform: scale(3.2);
+        opacity: 0;
+    }
+}
+
+@keyframes juego-destello {
+    from {
+        opacity: 0.9;
+    }
+    to {
+        opacity: 0;
+    }
+}
+
+@keyframes juego-terremoto {
+    0%,
+    100% {
+        transform: translate(0, 0);
+    }
+    25% {
+        transform: translate(-8px, 4px);
+    }
+    50% {
+        transform: translate(8px, -4px);
+    }
+    75% {
+        transform: translate(-4px, -6px);
+    }
+}
+
 @media (prefers-reduced-motion: reduce) {
     .juego-marcador,
     .juego-corazon,
     .juego-aviso,
     .juego-aviso svg,
     .juego-ventana,
-    .juego-titulo {
+    .juego-titulo,
+    .juego-bomba svg,
+    .juego-bomba.explota svg,
+    .juego-destello,
+    .juego-terremoto {
         animation: none;
+    }
+
+    /* sin animación, la explosión se ve quieta */
+    .juego-destello {
+        opacity: 0;
     }
 }

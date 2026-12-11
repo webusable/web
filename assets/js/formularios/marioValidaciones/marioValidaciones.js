@@ -7,6 +7,9 @@
  * - Cada campo que pasa a incorrecto (rojo) quita un corazón, y el aviso
  *   flotante muestra su mensaje de error.
  * - Con 3 corazones perdidos aparece la ventana «¡BOTARATE!» con el error.
+ * - Si al pulsar Enviar hay MÁS campos con error que vidas, estalla una bomba
+ *   y la partida termina de golpe. El número de errores lo da el evento
+ *   "validado" que lanza inscripcion.js.
  *
  * No toca la validación ni la necesita: solo OBSERVA el atributo aria-invalid
  * que ponen los validadores (marcarCampo, en inscripcion.js), con un
@@ -58,6 +61,19 @@ const DURACION_AVISO = 1200;
 const DURACION_AVISO_FALLO = 3000;
 
 /**
+ * Milisegundos que arde la mecha de la bomba antes de estallar.
+ * @type {number}
+ */
+const DURACION_MECHA = 1500;
+
+/**
+ * Milisegundos que dura la explosión antes de la ventana «¡BOTARATE!».
+ * Debe coincidir con animation-duration de .juego-bomba.explota svg en el CSS.
+ * @type {number}
+ */
+const DURACION_EXPLOSION = 900;
+
+/**
  * Palabras de ánimo: se elige una al azar en cada acierto.
  * @type {string[]}
  */
@@ -68,29 +84,25 @@ const PALABRAS_EXITO = ["¡BIEN!", "¡GENIAL!", "¡CORRECTO!", "¡CRACK!", "¡PE
  * X = borde, R = relleno, B = brillo, . = transparente.
  * @type {string[]}
  */
-const PIXELES_CORAZON = [
-    ".XX.XX.",
-    "XBRXRRX",
-    "XRRRRRX",
-    ".XRRRX.",
-    "..XRX..",
-    "...X...",
-];
+const PIXELES_CORAZON = [".XX.XX.", "XBRXRRX", "XRRRRRX", ".XRRRX.", "..XRX..", "...X..."];
 
 /**
  * Moneda en píxeles. X = borde, R = relleno, B = brillo, S = sombra.
  * @type {string[]}
  */
-const PIXELES_MONEDA = [
-    "..XXXX..",
-    ".XRRRRX.",
-    "XRBRRRSX",
-    "XRBRRRSX",
-    "XRBRRRSX",
-    "XRBRRRSX",
-    ".XRRRSX.",
-    "..XXXX..",
-];
+const PIXELES_MONEDA = ["..XXXX..", ".XRRRRX.", "XRBRRRSX", "XRBRRRSX", "XRBRRRSX", "XRBRRRSX", ".XRRRSX.", "..XXXX.."];
+
+/**
+ * Bomba en píxeles. X = cuerpo, B = brillo, F = mecha, S = chispa.
+ * @type {string[]}
+ */
+const PIXELES_BOMBA = ["........S.S.", ".........S..", "........F...", ".......F....", "....XXXX....", "..XXXXXXXX..", ".XXBBXXXXXX.", ".XBBXXXXXXX.", "XXBXXXXXXXXX", "XXXXXXXXXXXX", "XXXXXXXXXXXX", ".XXXXXXXXXX.", ".XXXXXXXXXX.", "..XXXXXXXX..", "....XXXX...."];
+
+/**
+ * Explosión en píxeles. R = rojo, O = naranja, Y = amarillo, W = blanco.
+ * @type {string[]}
+ */
+const PIXELES_EXPLOSION = ["......R......", "..R...R...R..", "...R.ROR.R...", "....ROOOR....", "..RROOYOORR..", ".ROOOYYYOOOR.", "RROOYYWYYOORR", ".ROOOYYYOOOR.", "..RROOYOORR..", "....ROOOR....", "...R.ROR.R...", "..R...R...R..", "......R......"];
 
 /**
  * Colores de cada letra de las matrices de píxeles.
@@ -99,6 +111,8 @@ const PIXELES_MONEDA = [
 const COLORES = {
     corazon: { X: "#2b0a0a", R: "#e8283c", B: "#ffd0d6" },
     moneda: { X: "#5a3a00", R: "#ffc61a", B: "#fff3a8", S: "#d18b00" },
+    bomba: { X: "#1b1b2a", B: "#8a8aa8", F: "#c8a165", S: "#ffd23f" },
+    explosion: { R: "#e8283c", O: "#ff8a1f", Y: "#ffd23f", W: "#ffffff" },
 };
 
 /**
@@ -114,6 +128,15 @@ const SONIDOS = {
     fallo: [
         [220, 0.09],
         [165, 0.16],
+    ],
+    mecha: [
+        [1760, 0.04],
+        [0, 0.08],
+        [1760, 0.04],
+        [0, 0.08],
+        [1760, 0.04],
+        [0, 0.08],
+        [1760, 0.04],
     ],
     finPartida: [
         [523, 0.12],
@@ -140,6 +163,13 @@ let partidaTerminada = false;
 
 /** @type {boolean} */
 let sonidoActivo = true;
+
+/**
+ * Temporizadores de la bomba (mecha y explosión). Se guardan para poder
+ * pararlos si se pulsa Borrar mientras arde la mecha.
+ * @type {number[]}
+ */
+let temporizadoresBomba = [];
 
 /**
  * Contexto de audio. Se crea la primera vez que suena algo, porque los
@@ -203,6 +233,7 @@ function dibujarPixeles(filas, paleta, tamano) {
  * Hace sonar una serie de notas con ondas cuadradas.
  *
  * @param {number[][]} notas - Lista de [frecuencia en Hz, duración en segundos].
+ *   Una frecuencia 0 es un silencio.
  * @returns {void}
  */
 function sonar(notas) {
@@ -227,7 +258,7 @@ function sonar(notas) {
 
         oscilador.type = "square";
         oscilador.frequency.value = notas[i][0];
-        volumen.gain.setValueAtTime(0.06, inicio);
+        volumen.gain.setValueAtTime(notas[i][0] === 0 ? 0.001 : 0.06, inicio); // 0 Hz = silencio
         volumen.gain.exponentialRampToValueAtTime(0.001, inicio + notas[i][1]);
 
         oscilador.connect(volumen);
@@ -237,6 +268,46 @@ function sonar(notas) {
 
         inicio = inicio + notas[i][1];
     }
+}
+
+/**
+ * Hace sonar una explosión: ruido (valores al azar) que se va apagando.
+ * El ruido se crea a mano en un búfer de audio: no hay archivo de sonido.
+ *
+ * @returns {void}
+ */
+function sonarExplosion() {
+    let muestras;
+    let bufer;
+    let datos;
+    let i;
+    let fuente;
+    let volumen;
+
+    if (!sonidoActivo) {
+        return;
+    }
+
+    if (audio === null) {
+        audio = new AudioContext();
+    }
+
+    muestras = Math.floor(audio.sampleRate * 0.8); // 0,8 segundos
+    bufer = audio.createBuffer(1, muestras, audio.sampleRate);
+    datos = bufer.getChannelData(0);
+
+    for (i = 0; i < muestras; i++) {
+        // ruido al azar entre -1 y 1, cada vez más flojo
+        datos[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / muestras, 2);
+    }
+
+    fuente = audio.createBufferSource();
+    volumen = audio.createGain();
+    fuente.buffer = bufer;
+    volumen.gain.value = 0.25;
+    fuente.connect(volumen);
+    volumen.connect(audio.destination);
+    fuente.start();
 }
 
 /**
@@ -446,16 +517,19 @@ function perderVida(campo) {
         return;
     }
 
-    terminarPartida(campo);
+    terminarPartida(campo, "Te has quedado sin vidas");
 }
 
 /**
  * Muestra la ventana «¡BOTARATE!» con el último mensaje de error.
  *
  * @param {HTMLElement} campo - Campo con el que se ha perdido la última vida.
+ * @param {string} explicacion - Texto bajo el título: por qué ha terminado.
  * @returns {void}
+ * @example
+ * terminarPartida(campo, "Te has quedado sin vidas");
  */
-function terminarPartida(campo) {
+function terminarPartida(campo, explicacion) {
     const fondo = document.createElement("div");
     const ventana = document.createElement("div");
     const titulo = document.createElement("p");
@@ -479,7 +553,7 @@ function terminarPartida(campo) {
     titulo.textContent = "¡BOTARATE!";
 
     subtitulo.className = "juego-subtitulo";
-    subtitulo.textContent = "Te has quedado sin vidas";
+    subtitulo.textContent = explicacion;
 
     error.id = "juego-error";
     error.className = "juego-error";
@@ -516,6 +590,123 @@ function volverAJugar(fondo, campo) {
     destino.focus();
 }
 
+// ─────────────────────────────────────────────────────────────
+//      --- La bomba ---
+// ─────────────────────────────────────────────────────────────
+
+/**
+ * Se ejecuta al recibir el evento "validado" (al pulsar Enviar).
+ * Si hay MÁS campos con error que vidas, enciende la bomba.
+ * Con los mismos o menos, sigue el juego normal: el primer error
+ * se pone en rojo y quita una vida.
+ *
+ * @param {CustomEvent} evento - Evento "validado" que lanza inscripcion.js.
+ *   evento.detail.errores: número de campos con error;
+ *   evento.detail.campo: primer campo con error, o null.
+ * @returns {void}
+ * @example
+ * // 5 errores y 3 vidas → ¡BOOM!
+ * // 2 errores y 3 vidas → se pierde una vida, como siempre
+ */
+function comprobarBomba(evento) {
+    const errores = evento.detail.errores;
+    const campo = evento.detail.campo;
+
+    if (partidaTerminada || campo === null) {
+        return; // ya ha terminado, o no hay errores
+    }
+
+    if (errores <= vidas) {
+        return; // hay vidas para todos los errores
+    }
+
+    // se marca ya: así el primer error que pasa a rojo no quita otra vida
+    partidaTerminada = true;
+    encenderBomba(campo, errores);
+}
+
+/**
+ * Muestra la bomba con la mecha encendida y, al cabo de DURACION_MECHA,
+ * la hace estallar.
+ *
+ * @param {HTMLElement} campo - Primer campo con error.
+ * @param {number} errores - Número de campos con error.
+ * @returns {void}
+ */
+function encenderBomba(campo, errores) {
+    const capa = document.createElement("div");
+    const texto = document.createElement("p");
+
+    capa.className = "juego-bomba";
+    capa.setAttribute("aria-hidden", "true"); // decorativo: la ventana final sí se anuncia
+    texto.className = "juego-bomba-texto";
+    texto.innerHTML = errores + " ERRORES<br>" + vidas + (vidas === 1 ? " VIDA" : " VIDAS");
+
+    capa.append(dibujarPixeles(PIXELES_BOMBA, COLORES.bomba, 10), texto);
+    document.body.appendChild(capa);
+    sonar(SONIDOS.mecha);
+
+    temporizadoresBomba.push(
+        setTimeout(() => {
+            estallarBomba(capa, campo, errores);
+        }, DURACION_MECHA),
+    );
+}
+
+/**
+ * Cambia la bomba por la explosión: destello, temblor, ruido y sin vidas.
+ * Al terminar la explosión, muestra la ventana «¡BOTARATE!».
+ *
+ * @param {HTMLElement} capa - Capa de la bomba.
+ * @param {HTMLElement} campo - Primer campo con error.
+ * @param {number} errores - Número de campos con error.
+ * @returns {void}
+ */
+function estallarBomba(capa, campo, errores) {
+    const destello = document.createElement("div");
+    const formulario = document.querySelector("#form-inscripcion");
+    const vidasQueHabia = vidas;
+
+    capa.replaceChildren(dibujarPixeles(PIXELES_EXPLOSION, COLORES.explosion, 16));
+    capa.classList.add("explota");
+    destello.className = "juego-destello";
+    document.body.appendChild(destello);
+    formulario.classList.add("juego-terremoto");
+    sonarExplosion();
+
+    vidas = 0;
+    pintarVidas();
+
+    temporizadoresBomba.push(
+        setTimeout(() => {
+            quitarBomba();
+            terminarPartida(campo, "¡BOOM! " + errores + " errores y solo " + vidasQueHabia + (vidasQueHabia === 1 ? " vida" : " vidas"));
+        }, DURACION_EXPLOSION),
+    );
+}
+
+/**
+ * Quita de la página todo lo de la bomba y para sus temporizadores.
+ *
+ * @returns {void}
+ */
+function quitarBomba() {
+    const restos = document.querySelectorAll(".juego-bomba, .juego-destello");
+    const formulario = document.querySelector("#form-inscripcion");
+    let i;
+
+    for (i = 0; i < temporizadoresBomba.length; i++) {
+        clearTimeout(temporizadoresBomba[i]);
+    }
+
+    for (i = 0; i < restos.length; i++) {
+        restos[i].remove();
+    }
+
+    temporizadoresBomba = [];
+    formulario.classList.remove("juego-terremoto");
+}
+
 /**
  * Empieza de cero: vidas, puntos y sin ventana. Se usa al pulsar Borrar.
  *
@@ -528,6 +719,7 @@ function reiniciarJuego() {
         fondo.remove();
     }
 
+    quitarBomba(); // por si se pulsa Borrar con la mecha encendida
     vidas = VIDAS_INICIALES;
     puntos = 0;
     partidaTerminada = false;
@@ -595,6 +787,11 @@ function iniciarJuego() {
 
     formulario.addEventListener("reset", () => {
         reiniciarJuego();
+    });
+
+    // lo lanza inscripcion.js al pulsar Enviar, con el número de errores
+    formulario.addEventListener("validado", (evento) => {
+        comprobarBomba(evento);
     });
 }
 

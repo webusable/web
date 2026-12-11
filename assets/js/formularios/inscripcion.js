@@ -8,6 +8,8 @@
  *   El color de fondo (rojo o verde claro) lo pone formularios.css.
  *   Un campo opcional (sin required) que se deja vacío no se colorea.
  * - Se valida al enviar (submit) y al salir de cada campo (focusout).
+ *   Al salir de un campo vacío por el que solo se ha pasado, no se marca:
+ *   los campos obligatorios vacíos se avisan al pulsar Enviar.
  * - En el HTML, cada campo lleva una clase según su TIPO de validación:
  *   nombre y apellidos      → class="validar-texto"    → validarTexto.js
  *   teléfono                → class="validar-telefono" → validarTelefono.js
@@ -297,6 +299,11 @@ function comprobarFormulario(formulario, evento) {
  * Valida solo el campo que se acaba de dejar (comprobarCampo) y los que
  * dependen de él (revalidarDependientes).
  *
+ * Un campo vacío que todavía no tiene color NO se valida: el usuario solo
+ * ha pasado por él (con Tab o volviendo a corregir otro campo). Que es
+ * obligatorio se le avisa al pulsar Enviar. Si ya tenía color (lo había
+ * rellenado y lo ha borrado), sí se valida y pasa a rojo.
+ *
  * @param {FocusEvent} evento - Evento focusout; evento.target es el campo que se deja.
  * @returns {void}
  */
@@ -309,6 +316,10 @@ function comprobarCampoAlSalir(evento) {
 
     if (!tieneValidacion(campo)) {
         return; // el campo no tiene validación
+    }
+
+    if (estaVacio(leer(campo)) && !campo.hasAttribute("aria-invalid")) {
+        return; // se ha pasado por él sin escribir: se avisará al pulsar Enviar
     }
 
     comprobarCampo(campo);

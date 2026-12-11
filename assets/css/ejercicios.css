@@ -57,7 +57,271 @@
         }
     }
 
-    /* Tarjetas de problemas */
+    /* Tarjeta del cuestionario (formato nuevo: ej-01 a ej-10) */
+    .cuestionario > section {
+        margin: 1.5rem 0;
+        padding: clamp(1rem, 4vw, 1.6rem);
+        border: 2px solid var(--ej-borde);
+        border-radius: 14px;
+
+        /* Los títulos de sección van como h4 en el HTML; esto cubre los h2 actuales */
+        :is(h2, h4) {
+            margin: 0 0 0.75rem;
+            font-size: 1.15rem;
+        }
+    }
+
+    /* Fórmula: figure con MathML + texto alternativo en figcaption */
+    figure.formula {
+        display: block;
+        width: fit-content;
+        max-width: 100%;
+        margin: 0.5rem 0 1rem;
+        padding: 0.6rem 1.2rem;
+        overflow-x: auto;
+        border: 1px dashed var(--ej-borde);
+        border-radius: 8px;
+
+        math {
+            font-size: 1.35rem;
+        }
+
+        figcaption {
+            margin-top: 0.4rem;
+            font-family: ui-monospace, Consolas, monospace;
+            font-size: 0.85rem;
+            opacity: 0.7;
+        }
+    }
+
+    /* Parámetros: a = 4, b = 2… en fila */
+    dl.parametros {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.5rem;
+        margin: 0;
+
+        div {
+            display: flex;
+            gap: 0.4rem;
+            padding: 0.3rem 0.8rem;
+            border: 2px solid var(--ej-borde);
+            border-radius: 8px;
+        }
+
+        dt {
+            font-family: Georgia, "Times New Roman", serif;
+            font-style: italic;
+            font-weight: 700;
+
+            &::after {
+                content: " =";
+                font-style: normal;
+            }
+        }
+
+        dd {
+            margin: 0;
+        }
+    }
+
+    /* Opciones de respuesta (radios) */
+    ul.opciones {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr));
+        gap: 0.6rem;
+        margin: 0;
+        padding: 0;
+        list-style: none;
+    }
+
+    .opcion {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        padding: 0.6rem 0.9rem;
+        border: 2px solid var(--ej-borde);
+        border-radius: 9px;
+        cursor: pointer;
+
+        input {
+            margin: 0;
+            accent-color: var(--ej-acento);
+        }
+
+        .letra {
+            font-weight: 700;
+        }
+
+        .valor {
+            font-family: ui-monospace, Consolas, monospace;
+        }
+
+        &:hover {
+            border-color: var(--ej-acento);
+        }
+
+        &:has(input:checked) {
+            border-color: var(--ej-acento);
+            background: color-mix(in srgb, var(--ej-acento) 12%, transparent);
+        }
+
+        &:has(input:focus-visible) {
+            outline: 3px solid var(--ej-acento);
+            outline-offset: 2px;
+        }
+    }
+
+    /* Navegación entre todos los ejercicios */
+    .ejercicios-nav {
+        max-width: 48rem;
+        margin: 1.5rem auto;
+        padding-inline: 1rem;
+
+        ul {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+            margin: 0;
+            padding: 0;
+            list-style: none;
+        }
+
+        a {
+            display: block;
+            min-width: 2.6rem;
+            padding: 0.35rem 0.8rem;
+            color: inherit;
+            text-align: center;
+            text-decoration: none;
+            border: 2px solid var(--ej-borde);
+            border-radius: 99px;
+
+            &:hover,
+            &:focus-visible {
+                border-color: var(--ej-acento);
+            }
+
+            &[aria-current="page"] {
+                color: #fff;
+                background: var(--ej-acento);
+                border-color: var(--ej-acento);
+            }
+        }
+    }
+
+    /* Anterior / Siguiente. Antes solo estaba en ejercicios-indice.css,
+       que no cargan ej-02 a ej-10. */
+    .paginacion {
+        max-width: 48rem;
+        margin: 1rem auto;
+
+        ul {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.6rem;
+            justify-content: space-between;
+            margin: 0;
+            padding: 0;
+            list-style: none;
+        }
+
+        a {
+            display: block;
+            padding: 0.5rem 1rem;
+            color: inherit;
+            text-decoration: none;
+            border: 2px solid var(--ej-borde);
+            border-radius: 9px;
+
+            &:hover,
+            &:focus-visible {
+                border-color: var(--ej-acento);
+            }
+        }
+    }
+
+    /* Enlaces con aspecto de botón (Anterior/Siguiente y números de ejercicio).
+       estilos.css aplica a todo a:not(.no-border) un subrayado animado
+       y otro color al pasar el ratón; aquí se anulan para que no
+       aparezca una raya dentro del botón ni cambie el color del texto. */
+    :is(.paginacion, .ejercicios-nav) a {
+        background-image: none;
+        transition: border-color 0.15s;
+
+        &:hover,
+        &:focus-visible {
+            color: inherit;
+            background-size: 0 0;
+        }
+
+        &:focus-visible {
+            outline: 3px solid var(--ej-acento);
+            outline-offset: 2px;
+        }
+    }
+
+    .ejercicios-nav a[aria-current="page"]:is(:hover, :focus-visible) {
+        color: #fff;
+    }
+
+    /* Formulario, botones y resultado: comunes a ambos formatos */
+    :is(.problema, .cuestionario) {
+        fieldset {
+            margin: 0;
+            padding: 0;
+            border: 0;
+        }
+
+        legend {
+            padding: 0;
+            margin-bottom: 0.75rem;
+            font-weight: 700;
+        }
+
+        button {
+            padding: 0.55rem 1.1rem;
+            font: inherit;
+            font-weight: 600;
+            color: #fff;
+            background: var(--ej-acento);
+            border: 2px solid var(--ej-acento);
+            border-radius: 9px;
+            cursor: pointer;
+
+            &.secundario {
+                color: var(--ej-acento);
+                background: transparent;
+            }
+
+            &:focus-visible {
+                outline: 3px solid var(--ej-acento);
+                outline-offset: 2px;
+            }
+        }
+
+        output {
+            display: block;
+            margin-top: 1rem;
+            padding: 0.8rem 1rem;
+            font-weight: 600;
+            border-left: 4px solid var(--ej-acento);
+            border-radius: 0 8px 8px 0;
+            background: color-mix(in srgb, var(--ej-acento) 10%, transparent);
+
+            &:empty {
+                display: none;
+            }
+
+            &.error {
+                color: var(--ej-error);
+                border-left-color: var(--ej-error);
+                background: color-mix(in srgb, var(--ej-error) 10%, transparent);
+            }
+        }
+    }
+
+    /* Tarjetas de problemas (formato antiguo) */
     .problema {
         margin: 1.5rem 0;
         padding: clamp(1rem, 4vw, 1.6rem);
@@ -89,18 +353,6 @@
         }
 
         /* Formularios */
-        fieldset {
-            margin: 0;
-            padding: 0;
-            border: 0;
-        }
-
-        legend {
-            padding: 0;
-            margin-bottom: 0.5rem;
-            font-weight: 700;
-        }
-
         .campo {
             display: grid;
             gap: 0.3rem;
@@ -138,48 +390,6 @@
             flex-wrap: wrap;
             gap: 0.6rem;
             margin: 1rem 0 0;
-        }
-
-        button {
-            padding: 0.55rem 1.1rem;
-            font: inherit;
-            font-weight: 600;
-            color: #fff;
-            background: var(--ej-acento);
-            border: 2px solid var(--ej-acento);
-            border-radius: 9px;
-            cursor: pointer;
-
-            &.secundario {
-                color: var(--ej-acento);
-                background: transparent;
-            }
-
-            &:focus-visible {
-                outline: 3px solid var(--ej-acento);
-                outline-offset: 2px;
-            }
-        }
-
-        /* Resultados */
-        output {
-            display: block;
-            margin-top: 1rem;
-            padding: 0.8rem 1rem;
-            font-weight: 600;
-            border-left: 4px solid var(--ej-acento);
-            border-radius: 0 8px 8px 0;
-            background: color-mix(in srgb, var(--ej-acento) 10%, transparent);
-
-            &:empty {
-                display: none;
-            }
-
-            &.error {
-                color: var(--ej-error);
-                border-left-color: var(--ej-error);
-                background: color-mix(in srgb, var(--ej-error) 10%, transparent);
-            }
         }
     }
 }

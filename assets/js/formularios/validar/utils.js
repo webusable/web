@@ -4,6 +4,7 @@
  * No tocan la página: reciben un dato y devuelven un resultado.
  *
  * - Los patrones (expresiones regulares) de todos los campos.
+ *   Los de nombre y apellidos usan Unicode (\p{…}), por eso llevan la bandera u.
  * - LONGITUD_MAXIMA: el máximo de caracteres si un campo no tiene maxlength.
  * - leer, estaVacio y longitudCorrecta.
  * - calcularMinimo, calcularMaximo y crearMensajeLongitud: leen los límites
@@ -21,10 +22,51 @@
 // ─────────────────────────────────────────────────────────────
 
 /**
- * Letras (con tildes, diéresis, ñ y ç), espacios, guiones y apóstrofos.
+ * Nombre y apellidos: caracteres permitidos.
+ * - \p{Script=Latin} → cualquier letra del alfabeto latino, en cualquier idioma:
+ *                       á, ñ, ç, ü, ł, ø, ß, ª… (no admite cirílico, griego, chino…).
+ * - \p{M}             → marcas que se combinan con una letra (una tilde escrita aparte).
+ * - ' ’               → apóstrofo recto (teclado) y curvo (autocorrector del móvil).
+ * - espacio y guion.
+ * La bandera u (Unicode) es obligatoria para usar \p{…}.
+ *
+ * Para aceptar letras de cualquier alfabeto, cambiar \p{Script=Latin} por \p{L}:
+ *   /^[\p{L}\p{M} '’-]+$/u
  * @type {RegExp}
  */
-export const PATRON_LETRAS = /^[a-zA-ZáéíóúÁÉÍÓÚàèòÀÈÒïÏüÜñÑçÇ' -]+$/;
+export const PATRON_CARACTERES_NOMBRE = /^[\p{Script=Latin}\p{M} '’-]+$/u;
+
+/**
+ * Nombre y apellidos: el primer carácter es una letra (no un guion ni un apóstrofo).
+ * \p{L} = cualquier letra.
+ * @type {RegExp}
+ */
+export const PATRON_EMPIEZA_POR_LETRA = /^\p{L}/u;
+
+/**
+ * Nombre y apellidos: el último carácter es una letra (o una tilde que va con ella).
+ * @type {RegExp}
+ */
+export const PATRON_TERMINA_EN_LETRA = /[\p{L}\p{M}]$/u;
+
+/**
+ * Nombre y apellidos: dos separadores seguidos (espacio, guion o apóstrofo).
+ * Encaja con "Ana  María", "Ana--María", "Ana -María"… Si encaja, es un error.
+ * - [ '’-] → un separador.
+ * - {2,}   → dos o más seguidos.
+ * @type {RegExp}
+ */
+export const PATRON_SEPARADORES_SEGUIDOS = /[ '’-]{2,}/;
+
+/**
+ * Nombre y apellidos: la misma letra tres veces seguidas ("Annna", "aaaa").
+ * Si encaja, es un error: suele ser una tecla pulsada de más.
+ * - (\p{L}) → una letra, que se guarda como grupo 1.
+ * - \1\1    → el grupo 1 otras dos veces.
+ * - i       → sin distinguir mayúsculas ("Aaa" también cuenta).
+ * @type {RegExp}
+ */
+export const PATRON_LETRA_TRIPLE = /(\p{L})\1\1/iu;
 
 /**
  * 9 dígitos; el primero es 6, 7, 8 o 9.

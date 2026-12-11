@@ -21,7 +21,11 @@ import {
     calcularMinimo,
     calcularMaximo,
     crearMensajeLongitud,
-    PATRON_LETRAS,
+    PATRON_CARACTERES_NOMBRE,
+    PATRON_EMPIEZA_POR_LETRA,
+    PATRON_TERMINA_EN_LETRA,
+    PATRON_SEPARADORES_SEGUIDOS,
+    PATRON_LETRA_TRIPLE,
 } from "./utils.js";
 
 /**
@@ -36,7 +40,14 @@ import {
  * 1. si está vacío: es un error si el campo es obligatorio (required);
  *    si es opcional, es correcto y no se comprueba nada más;
  * 2. que la longitud esté entre minlength y maxlength;
- * 3. que solo tenga letras, espacios, guiones y apóstrofos.
+ * 3. que solo tenga letras (del alfabeto latino), espacios, guiones y apóstrofos;
+ * 4. que empiece por una letra;
+ * 5. que termine en una letra;
+ * 6. que no tenga dos espacios, guiones o apóstrofos seguidos;
+ * 7. que no repita la misma letra tres veces seguidas.
+ *
+ * El texto se normaliza (NFC) antes de comprobarlo: una tilde escrita aparte
+ * ("e" + "´") se une a su letra ("é"), y así cuenta como una sola letra.
  *
  * @param {HTMLInputElement} campo - Campo del formulario. Se usan su valor (campo.value),
  *   si es obligatorio (campo.required) y sus atributos minlength y maxlength
@@ -47,10 +58,12 @@ import {
  * // campo.value = "   ana "
  * validarTexto(campo); // ""
  * // campo.value = "Ana3"
- * validarTexto(campo); // "solo puede tener letras, espacios, guiones y apóstrofos"
+ * validarTexto(campo); // "solo puede tener letras del alfabeto latino, espacios, guiones y apóstrofos"
+ * // campo.value = "Ana  María"
+ * validarTexto(campo); // "no puede tener dos espacios, guiones o apóstrofos seguidos"
  */
 export function validarTexto(campo) {
-    const texto = leer(campo);
+    const texto = leer(campo).normalize("NFC");
     const minimo = calcularMinimo(campo);
     const maximo = calcularMaximo(campo);
 
@@ -66,8 +79,24 @@ export function validarTexto(campo) {
         return crearMensajeLongitud(minimo, maximo);
     }
 
-    if (!PATRON_LETRAS.test(texto)) {
-        return "solo puede tener letras, espacios, guiones y apóstrofos";
+    if (!PATRON_CARACTERES_NOMBRE.test(texto)) {
+        return "solo puede tener letras del alfabeto latino, espacios, guiones y apóstrofos";
+    }
+
+    if (!PATRON_EMPIEZA_POR_LETRA.test(texto)) {
+        return "debe empezar por una letra";
+    }
+
+    if (!PATRON_TERMINA_EN_LETRA.test(texto)) {
+        return "debe terminar en una letra";
+    }
+
+    if (PATRON_SEPARADORES_SEGUIDOS.test(texto)) {
+        return "no puede tener dos espacios, guiones o apóstrofos seguidos";
+    }
+
+    if (PATRON_LETRA_TRIPLE.test(texto)) {
+        return "no puede repetir la misma letra tres veces seguidas";
     }
 
     return "";

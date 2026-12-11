@@ -1,6 +1,6 @@
 /**
  * @file inscripcion.js
- * Validación del formulario de inscripción: #nombre, #apellidos, #telefono y #cp.
+ * Validación del formulario de inscripción (#form-inscripcion).
  * Es el único script que se carga desde inscripcion.html.
  *
  * - Muestra UN solo error (el primero) en <output id="errores">.
@@ -9,9 +9,10 @@
  *   Un campo opcional (sin required) que se deja vacío no se colorea.
  * - Se valida al enviar (submit) y al salir de cada campo (focusout).
  * - En el HTML, cada campo lleva una clase según su TIPO de validación:
- *   nombre y apellidos → class="validar-texto"     → validarTexto.js
- *   teléfono           → class="validar-telefono"  → validarTelefono.js
- *   código postal      → class="validar-cp"        → validarCp.js
+ *   nombre y apellidos      → class="validar-texto"    → validarTexto.js
+ *   teléfono                → class="validar-telefono" → validarTelefono.js
+ *   código postal           → class="validar-cp"       → validarCp.js
+ *   correo y repetir correo → class="validar-email"    → validarEmail.js
  *
  * Las reglas de cada campo están en su propio archivo; los patrones y las
  * funciones pequeñas (leer, estaVacio…), en utils.js.
@@ -33,6 +34,7 @@
 import { validarTexto } from "./validar/validarTexto.js";
 import { validarTelefono } from "./validar/validarTelefono.js";
 import { validarCp } from "./validar/validarCp.js";
+import { validarEmail } from "./validar/validarEmail.js";
 import { leer, estaVacio } from "./validar/utils.js";
 
 // ─────────────────────────────────────────────────────────────
@@ -42,7 +44,7 @@ import { leer, estaVacio } from "./validar/utils.js";
 /**
  * Tabla que une cada clase del HTML con la función que la valida.
  * La función va SIN paréntesis: se guarda, no se ejecuta.
- * Las tres funciones llegan con import, que se resuelve antes de ejecutar
+ * Las funciones llegan con import, que se resuelve antes de ejecutar
  * nada: por eso la tabla ya puede usarlas aquí arriba.
  *
  * Para validar un campo nuevo: se escribe su archivo con una función que
@@ -54,6 +56,7 @@ const VALIDACIONES = [
     { clase: ".validar-texto", validar: validarTexto }, // #nombre, #apellidos
     { clase: ".validar-telefono", validar: validarTelefono }, // #telefono
     { clase: ".validar-cp", validar: validarCp }, // #cp
+    { clase: ".validar-email", validar: validarEmail }, // #email, #email2
 ];
 
 /**

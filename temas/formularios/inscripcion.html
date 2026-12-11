@@ -10,9 +10,7 @@
         <!-- Indéxame NO y sígueme NO -->
         <meta name="robots" content="noIndex, noFollow" />
         <!-- Breve descripción del sitio que se verá en los resultados de búsqueda -->
-        <meta
-            name="description"
-            content="Sitio web de prueba elaborado en el curso de Confección y Publicación de Páginas Web (IFCD0110).  UF1306.- Pruebas de funcionalidades y optimización de páginas web" />
+        <meta name="description" content="Sitio web de prueba elaborado en el curso de Confección y Publicación de Páginas Web (IFCD0110).  UF1306.- Pruebas de funcionalidades y optimización de páginas web" />
 
         <!-- Utilícese una hoja de estilos Normalize -->
         <link rel="stylesheet" href="https://necolas.github.io/normalize.css/latest/normalize.css" />
@@ -22,9 +20,7 @@
         <!-- Google Fonts -->
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-        <link
-            href="https://fonts.googleapis.com/css2?family=Montserrat:ital,wght@0,100..900;1,100..900&display=swap"
-            rel="stylesheet" />
+        <link href="https://fonts.googleapis.com/css2?family=Montserrat:ital,wght@0,100..900;1,100..900&display=swap" rel="stylesheet" />
         <!-- Fuente de píxeles para marioValidaciones -->
         <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet" />
 
@@ -67,48 +63,19 @@
                                 <ul>
                                     <li>
                                         <label for="nombre">Nombre</label>
-                                        <input
-                                            type="text"
-                                            name="nombre"
-                                            id="nombre"
-                                            class="validar-texto"
-                                            minlength="2"
-                                            maxlength="50"
-                                            autocomplete="given-name"
-                                            required />
+                                        <input type="text" name="nombre" id="nombre" class="validar-texto" minlength="2" maxlength="50" autocomplete="given-name" required />
                                     </li>
                                     <li>
                                         <label for="apellidos">Apellidos</label>
-                                        <input
-                                            type="text"
-                                            name="apellidos"
-                                            id="apellidos"
-                                            class="validar-texto"
-                                            autocomplete="family-name"
-                                            minlength="2"
-                                            maxlength="80"
-                                            required />
+                                        <input type="text" name="apellidos" id="apellidos" class="validar-texto" autocomplete="family-name" minlength="2" maxlength="80" required />
                                     </li>
                                     <li>
                                         <label for="dni">DNI o NIE</label>
-                                        <input
-                                            type="text"
-                                            name="dni"
-                                            id="dni"
-                                            class="validar-dni"
-                                            maxlength="9"
-                                            placeholder="12345678Z"
-                                            required />
+                                        <input type="text" name="dni" id="dni" class="validar-dni" maxlength="9" placeholder="12345678Z" required />
                                     </li>
                                     <li>
                                         <label for="fecha-nacimiento">Fecha de nacimiento</label>
-                                        <input
-                                            type="date"
-                                            name="fecha-nacimiento"
-                                            id="fecha-nacimiento"
-                                            class="validar-nacimiento"
-                                            autocomplete="bday"
-                                            required />
+                                        <input type="date" name="fecha-nacimiento" id="fecha-nacimiento" class="validar-nacimiento" autocomplete="bday" required />
                                     </li>
                                 </ul>
                             </fieldset>
@@ -118,48 +85,19 @@
                                 <ul>
                                     <li>
                                         <label for="telefono">Teléfono</label>
-                                        <input
-                                            type="tel"
-                                            name="telefono"
-                                            id="telefono"
-                                            class="validar-telefono"
-                                            autocomplete="tel"
-                                            minlength="9"
-                                            maxlength="9"
-                                            required />
+                                        <input type="tel" name="telefono" id="telefono" class="validar-telefono" autocomplete="tel" minlength="9" maxlength="9" required />
                                     </li>
                                     <li>
                                         <label for="email">Correo electrónico</label>
-                                        <input
-                                            type="email"
-                                            name="email"
-                                            id="email"
-                                            class="validar-email"
-                                            autocomplete="email"
-                                            required />
+                                        <input type="email" name="email" id="email" class="validar-email" autocomplete="email" required />
                                     </li>
                                     <li>
                                         <label for="email2">Repetir correo electrónico</label>
-                                        <input
-                                            type="email"
-                                            name="email2"
-                                            id="email2"
-                                            class="validar-email validar-igual"
-                                            data-igual="email"
-                                            required />
+                                        <input type="email" name="email2" id="email2" class="validar-email validar-igual" data-igual="email" required />
                                     </li>
                                     <li>
                                         <label for="cp">Código postal</label>
-                                        <input
-                                            type="text"
-                                            name="cp"
-                                            id="cp"
-                                            class="validar-cp"
-                                            autocomplete="postal-code"
-                                            inputmode="numeric"
-                                            minlength="5"
-                                            maxlength="5"
-                                            required />
+                                        <input type="text" name="cp" id="cp" class="validar-cp" autocomplete="postal-code" inputmode="numeric" minlength="5" maxlength="5" required />
                                     </li>
                                     <li>
                                         <label for="provincia">Provincia</label>
@@ -226,28 +164,12 @@
                                 <legend>Datos de acceso</legend>
                                 <ul>
                                     <li>
-                                        <label for="password">
-                                            Contraseña (mínimo 8, con mayúscula, minúscula y número)
-                                        </label>
-                                        <input
-                                            type="password"
-                                            name="password"
-                                            id="password"
-                                            class="validar-password"
-                                            autocomplete="new-password"
-                                            minlength="8"
-                                            required />
+                                        <label for="password"> Contraseña (mínimo 8, con mayúscula, minúscula y número) </label>
+                                        <input type="password" name="password" id="password" class="validar-password" autocomplete="new-password" minlength="8" required />
                                     </li>
                                     <li>
                                         <label for="password2">Repetir contraseña</label>
-                                        <input
-                                            type="password"
-                                            name="password2"
-                                            id="password2"
-                                            class="validar-igual"
-                                            data-igual="password"
-                                            autocomplete="new-password"
-                                            required />
+                                        <input type="password" name="password2" id="password2" class="validar-igual" data-igual="password" autocomplete="new-password" required />
                                     </li>
                                 </ul>
                             </fieldset>
@@ -257,15 +179,7 @@
                                 <ul>
                                     <li>
                                         <label for="fecha-inicio">Fecha de inicio (dd/mm/aaaa)</label>
-                                        <input
-                                            type="text"
-                                            name="fecha-inicio"
-                                            id="fecha-inicio"
-                                            class="validar-fecha-futura"
-                                            maxlength="10"
-                                            placeholder="dd/mm/aaaa"
-                                            inputmode="numeric"
-                                            required />
+                                        <input type="text" name="fecha-inicio" id="fecha-inicio" class="validar-fecha-futura" maxlength="10" placeholder="dd/mm/aaaa" inputmode="numeric" required />
                                     </li>
                                 </ul>
                             </fieldset>
@@ -305,19 +219,11 @@
                                         <label for="interes-3">Diseño Gráfico</label>
                                     </li>
                                     <li>
-                                        <input
-                                            type="checkbox"
-                                            name="temas[]"
-                                            id="interes-4"
-                                            value="Inteligencia Artificial" />
+                                        <input type="checkbox" name="temas[]" id="interes-4" value="Inteligencia Artificial" />
                                         <label for="interes-4">Inteligencia Artificial</label>
                                     </li>
                                     <li>
-                                        <input
-                                            type="checkbox"
-                                            name="temas[]"
-                                            id="interes-5"
-                                            value="Marketing Digital" />
+                                        <input type="checkbox" name="temas[]" id="interes-5" value="Marketing Digital" />
                                         <label for="interes-5">Marketing Digital</label>
                                     </li>
                                 </ul>
@@ -326,11 +232,7 @@
                                 <legend>¿En qué modalidad quieres realizar el curso?</legend>
                                 <p class="info">La teleformación requiere nivel intermedio o avanzado.</p>
                                 <label for="modalidad">Modalidad</label>
-                                <select
-                                    name="modalidad"
-                                    id="modalidad"
-                                    class="validar-select validar-modalidad"
-                                    required>
+                                <select name="modalidad" id="modalidad" class="validar-select validar-modalidad" required>
                                     <option value="">-- Seleccione una opción --</option>
                                     <option value="1" selected>Presencial</option>
                                     <option value="2">Semipresencial</option>
@@ -351,12 +253,7 @@
                                 <!-- Con JavaScript: mostrar y hacer obligatorio solo si se elige "Otros" -->
                                 <div id="grupo-referencias-otros" hidden>
                                     <label for="referencias-otros">¿Dónde lo has conocido?</label>
-                                    <input
-                                        type="text"
-                                        name="referencias-otros"
-                                        id="referencias-otros"
-                                        class="validar-otros"
-                                        maxlength="100" />
+                                    <input type="text" name="referencias-otros" id="referencias-otros" class="validar-otros" maxlength="100" />
                                 </div>
                             </fieldset>
 
@@ -365,13 +262,7 @@
                                 <ul>
                                     <li class="textarea">
                                         <label for="comentarios">Comentarios (opcional)</label>
-                                        <textarea
-                                            name="comentarios"
-                                            id="comentarios"
-                                            class="validar-maximo"
-                                            rows="4"
-                                            maxlength="300"
-                                            aria-describedby="contador-comentarios"></textarea>
+                                        <textarea name="comentarios" id="comentarios" class="validar-maximo" rows="4" maxlength="300" aria-describedby="contador-comentarios"></textarea>
                                         <p id="contador-comentarios">0 / 300</p>
                                     </li>
                                 </ul>
@@ -381,12 +272,7 @@
                                 <legend>Condiciones</legend>
                                 <ul>
                                     <li>
-                                        <input
-                                            type="checkbox"
-                                            name="acepto"
-                                            id="acepto"
-                                            class="validar-marcado"
-                                            required />
+                                        <input type="checkbox" name="acepto" id="acepto" class="validar-marcado" required />
                                         <label for="acepto">Acepto las condiciones del curso</label>
                                     </li>
                                 </ul>

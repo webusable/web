@@ -12,7 +12,7 @@ Funciona **en paralelo** a la validación: no la modifica ni la necesita. Si se 
 
 * Cada campo que pasa a **correcto** (verde) da una moneda y **100 puntos**.
 
-* Cada campo que pasa a **incorrecto** (rojo) quita un **corazón**.
+* Cada campo que pasa a **incorrecto** (rojo) quita un **corazón**, y el aviso flotante muestra **su mensaje de error**, el mismo que aparece en `<output id="errores">`.
 
 * Con los **3 corazones** perdidos aparece la ventana **«¡BOTARATE!»** con el mensaje de error del campo.
 
@@ -145,7 +145,7 @@ Todo está en constantes al principio de `marioValidaciones.js`:
 
 * `PUNTOS_POR_ACIERTO`: puntos por cada campo correcto (100).
 
-* `DURACION_AVISO`: milisegundos que se ve el aviso flotante.
+* `DURACION_AVISO` y `DURACION_AVISO_FALLO`: milisegundos que se ven los avisos de acierto y de fallo. Si se cambia el de fallo, hay que cambiar también `animation-duration` de `.juego-aviso.fallo` en el CSS.
 
 * `PALABRAS_EXITO`: palabras de ánimo que salen al azar.
 
@@ -161,7 +161,7 @@ Todo está en constantes al principio de `marioValidaciones.js`:
 
 
 
-* Los avisos flotantes son decorativos (`aria-hidden`). El mensaje real sigue en `<output id="errores">`.
+* Los avisos flotantes son decorativos (`aria-hidden`). El mensaje de error que muestran es una copia: el mensaje real sigue en `<output id="errores">`, que es el que leen los lectores de pantalla.
 
 * La ventana «¡BOTARATE!» se anuncia como alerta (`role="alertdialog"`) y recibe el foco.
 

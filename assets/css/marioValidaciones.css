@@ -82,19 +82,35 @@
 .juego-aviso {
     position: fixed;
     z-index: 1001;
-    display: flex;
-    align-items: center;
-    gap: 8px;
+    max-width: 300px;
     padding: 6px 10px;
     font-family: var(--juego-fuente);
     font-size: 11px;
     line-height: 1.5;
     color: var(--juego-blanco);
     text-shadow: var(--juego-sombra);
-    background: rgba(0, 0, 0, 0.75);
+    background: #141414; /* opaco: el texto de detrás no se transparenta */
     border: 3px solid var(--juego-blanco);
     pointer-events: none; /* no tapa los clics del formulario */
     animation: juego-subir 1.2s steps(12) forwards;
+}
+
+/* Moneda o corazón + texto, en una fila */
+.juego-aviso-cabecera {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+/* Mensaje de error, debajo de la cabecera (solo en los fallos) */
+.juego-aviso-mensaje {
+    margin: 8px 0 2px;
+    padding-top: 8px;
+    font-size: 9px;
+    line-height: 1.7;
+    color: var(--juego-blanco);
+    text-shadow: 2px 2px 0 #000;
+    border-top: 2px dashed var(--juego-rojo);
 }
 
 .juego-aviso.exito {
@@ -111,9 +127,11 @@
 
 .juego-aviso.fallo {
     border-color: var(--juego-rojo);
+    /* más tiempo para leer el mensaje: igual que DURACION_AVISO_FALLO en el JS */
+    animation-duration: 3s;
 }
 
-.juego-aviso.fallo span {
+.juego-aviso.fallo .juego-aviso-cabecera span {
     color: #ff8a95;
 }
 

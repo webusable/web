@@ -4,7 +4,8 @@
  * Ver README.md en esta misma carpeta.
  *
  * - Cada campo que pasa a correcto (verde) da una moneda y 100 puntos.
- * - Cada campo que pasa a incorrecto (rojo) quita un corazón.
+ * - Cada campo que pasa a incorrecto (rojo) quita un corazón, y el aviso
+ *   flotante muestra su mensaje de error.
  * - Con 3 corazones perdidos aparece la ventana «¡BOTARATE!» con el error.
  *
  * No toca la validación ni la necesita: solo OBSERVA el atributo aria-invalid
@@ -42,10 +43,19 @@ const VIDAS_INICIALES = 3;
 const PUNTOS_POR_ACIERTO = 100;
 
 /**
- * Milisegundos que se ve el aviso flotante junto al campo.
+ * Milisegundos que se ve el aviso flotante de acierto.
  * @type {number}
  */
 const DURACION_AVISO = 1200;
+
+/**
+ * Milisegundos que se ve el aviso flotante de fallo.
+ * Es más largo porque lleva el mensaje de error y hay que poder leerlo.
+ * Si se cambia, cambiar también animation-duration de .juego-aviso.fallo
+ * en marioValidaciones.css.
+ * @type {number}
+ */
+const DURACION_AVISO_FALLO = 3000;
 
 /**
  * Palabras de ánimo: se elige una al azar en cada acierto.
@@ -312,9 +322,39 @@ function pintarPuntos() {
 // ─────────────────────────────────────────────────────────────
 
 /**
+ * Lee el mensaje de error de un campo en <output id="errores">.
+ * La validación escribe ahí "id: mensaje" y apunta en data-campo de quién es.
+ * Si el mensaje que hay es de otro campo, no se usa.
+ *
+ * @param {HTMLElement} campo - Campo del que se quiere el mensaje.
+ * @returns {string} El mensaje sin el id delante, o "" si no hay mensaje de ese campo.
+ * @example
+ * // #errores: "telefono: debe tener 9 caracteres"
+ * leerMensajeError(telefono); // "debe tener 9 caracteres"
+ */
+function leerMensajeError(campo) {
+    const salida = document.querySelector("#errores");
+    const prefijo = campo.id + ": ";
+
+    if (salida === null || salida.dataset.campo !== campo.id) {
+        return "";
+    }
+
+    if (salida.textContent.startsWith(prefijo)) {
+        return salida.textContent.slice(prefijo.length);
+    }
+
+    return salida.textContent;
+}
+
+/**
  * Muestra un aviso flotante junto a un campo, que sube y se desvanece.
  * - Éxito: moneda que gira y una palabra de ánimo con «+100».
- * - Fallo: corazón y «¡AY!».
+ * - Fallo: corazón, «¡AY! −1» y, debajo, el mensaje de error del campo.
+ *
+ * El aviso se coloca encima del campo, para no tapar el siguiente, que es
+ * donde se va a escribir. Su altura depende del mensaje, así que primero se
+ * añade a la página, se mide (offsetHeight) y después se coloca.
  *
  * @param {HTMLElement} campo - Campo junto al que aparece el aviso.
  * @param {boolean} esExito - true para el aviso de éxito; false para el de fallo.
@@ -323,29 +363,46 @@ function pintarPuntos() {
 function mostrarAviso(campo, esExito) {
     const caja = campo.getBoundingClientRect();
     const aviso = document.createElement("div");
+    const cabecera = document.createElement("div");
     const texto = document.createElement("span");
     const palabra = PALABRAS_EXITO[Math.floor(Math.random() * PALABRAS_EXITO.length)];
+    const mensaje = esExito ? "" : leerMensajeError(campo);
+    let detalle;
 
     aviso.className = esExito ? "juego-aviso exito" : "juego-aviso fallo";
     aviso.setAttribute("aria-hidden", "true"); // decorativo: el mensaje real está en #errores
-    // encima del campo, para no tapar el siguiente, que es donde se va a escribir
-    aviso.style.left = Math.min(caja.left, window.innerWidth - 200) + "px";
-    aviso.style.top = Math.max(caja.top - 84, 4) + "px";
+    cabecera.className = "juego-aviso-cabecera";
 
     if (esExito) {
-        aviso.appendChild(dibujarPixeles(PIXELES_MONEDA, COLORES.moneda, 3));
+        cabecera.appendChild(dibujarPixeles(PIXELES_MONEDA, COLORES.moneda, 3));
         texto.innerHTML = palabra + "<br>+" + PUNTOS_POR_ACIERTO;
     } else {
-        aviso.appendChild(dibujarPixeles(PIXELES_CORAZON, COLORES.corazon, 3));
+        cabecera.appendChild(dibujarPixeles(PIXELES_CORAZON, COLORES.corazon, 3));
         texto.textContent = "¡AY! −1";
     }
 
-    aviso.appendChild(texto);
+    cabecera.appendChild(texto);
+    aviso.appendChild(cabecera);
+
+    if (mensaje !== "") {
+        detalle = document.createElement("p");
+        detalle.className = "juego-aviso-mensaje";
+        detalle.textContent = mensaje;
+        aviso.appendChild(detalle);
+    }
+
     document.body.appendChild(aviso);
 
-    setTimeout(() => {
-        aviso.remove();
-    }, DURACION_AVISO);
+    // ya está en la página: se puede medir y colocar encima del campo
+    aviso.style.left = Math.max(Math.min(caja.left, window.innerWidth - aviso.offsetWidth - 8), 4) + "px";
+    aviso.style.top = Math.max(caja.top - aviso.offsetHeight - 34, 4) + "px";
+
+    setTimeout(
+        () => {
+            aviso.remove();
+        },
+        esExito ? DURACION_AVISO : DURACION_AVISO_FALLO,
+    );
 }
 
 // ─────────────────────────────────────────────────────────────

@@ -1,3 +1,12 @@
 # Ignorar configuración de usuario de VS Code
 .vscode/
+
+# Build de GitHub Actions
 dist/
+
+# NodeJs Modules
+node_modules/
+package.json
+
+# Imágenes originales no utilizadas en el sitio web
+assets/img/originals/

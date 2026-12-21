@@ -1,0 +1,238 @@
+@charset "UTF-8";
+
+/*
+--------------------------------------------------------------
+    --- Galería slider solo con CSS (sin JavaScript) ---
+
+    Técnica: un botón de opción (radio) por foto, oculto a la vista.
+    Las flechas y las miniaturas son <label for="…">: al pulsarlas
+    se marca su radio, y el CSS reacciona con :checked.
+
+    · El radio marcado mueve la pista (ul.galeria) con translate.
+    · Solo se ven las flechas de la foto actual.
+    · La miniatura de la foto actual se resalta.
+    · Con el teclado: Tab hasta la galería y las flechas ← → del teclado
+      cambian de foto (es el comportamiento normal de los radios).
+
+    Va DESPUÉS de images.css: reutiliza sus fotos (.diapositiva-N)
+    y cambia las reglas de ul.galeria solo dentro de .galeria-slider.
+    Para más fotos, añade un bloque N en cada apartado numerado.
+--------------------------------------------------------------
+*/
+
+article.galeria-slider {
+    --slider-alto: 20rem;
+    --slider-velocidad: 0.5s;
+    --slider-color: #ffffff;
+    --slider-fondo: #000000b3;
+    --slider-activo: #ffbf47;
+
+    & .slider {
+        position: relative;
+        overflow: hidden;
+    }
+
+    /* ---------- Los radios: ocultos a la vista, pero no al teclado ---------- */
+    & .slider__activador {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        margin: -1px;
+        overflow: hidden;
+        clip-path: inset(50%);
+        white-space: nowrap;
+    }
+
+    /* ---------- La pista: todas las fotos en fila ---------- */
+    & ul.galeria {
+        display: flex;
+        flex-wrap: nowrap; /* images.css pone wrap */
+        gap: 0;
+        margin: 0;
+        padding: 0;
+        list-style: none;
+        transition: translate var(--slider-velocidad) ease-in-out;
+
+        & li {
+            flex: 0 0 100%; /* images.css pone flex: 1 y min-width: 20rem */
+            min-width: 0;
+            height: var(--slider-alto);
+
+            & figure.img-before {
+                margin: 0;
+
+                & figcaption {
+                    position: absolute;
+                    inset: auto 0 0 0;
+                    z-index: 1;
+                    padding: 0.5em 1em;
+                    color: var(--slider-color);
+                    background-color: var(--slider-fondo);
+                }
+            }
+        }
+    }
+
+    /* 1. Cada radio marcado mueve la pista hasta su foto */
+    & .slider__activador:nth-of-type(1):checked ~ ul.galeria {
+        translate: 0 0;
+    }
+    & .slider__activador:nth-of-type(2):checked ~ ul.galeria {
+        translate: -100% 0;
+    }
+    & .slider__activador:nth-of-type(3):checked ~ ul.galeria {
+        translate: -200% 0;
+    }
+    & .slider__activador:nth-of-type(4):checked ~ ul.galeria {
+        translate: -300% 0;
+    }
+    & .slider__activador:nth-of-type(5):checked ~ ul.galeria {
+        translate: -400% 0;
+    }
+
+    /* ---------- Flechas anterior / siguiente ---------- */
+    & .slider__controles {
+        display: none;
+    }
+
+    /* 2. Solo se ven las flechas de la foto actual */
+    & .slider__activador:nth-of-type(1):checked ~ .slider__controles:nth-of-type(1),
+    & .slider__activador:nth-of-type(2):checked ~ .slider__controles:nth-of-type(2),
+    & .slider__activador:nth-of-type(3):checked ~ .slider__controles:nth-of-type(3),
+    & .slider__activador:nth-of-type(4):checked ~ .slider__controles:nth-of-type(4),
+    & .slider__activador:nth-of-type(5):checked ~ .slider__controles:nth-of-type(5) {
+        display: block;
+    }
+
+    & .slider__control {
+        position: absolute;
+        top: calc(var(--slider-alto) / 2);
+        z-index: 2;
+        translate: 0 -50%;
+
+        width: 3rem;
+        aspect-ratio: 1;
+        border-radius: 50%;
+        background-color: var(--slider-fondo);
+        cursor: pointer;
+        transition: background-color 0.2s;
+
+        /* La flecha: dos bordes de un cuadrado girado 45° */
+        &::before {
+            position: absolute;
+            content: "";
+            inset: 0;
+            margin: auto;
+            width: 0.8rem;
+            height: 0.8rem;
+            border-top: 3px solid var(--slider-color);
+            border-right: 3px solid var(--slider-color);
+        }
+
+        &:hover {
+            background-color: #000000e6;
+        }
+    }
+
+    & .slider__control--atras {
+        left: 1rem;
+
+        &::before {
+            translate: 0.15rem 0;
+            rotate: -135deg;
+        }
+    }
+
+    & .slider__control--adelante {
+        right: 1rem;
+
+        &::before {
+            translate: -0.15rem 0;
+            rotate: 45deg;
+        }
+    }
+
+    /* ---------- Miniaturas: una por foto ---------- */
+    & .slider__indicadores {
+        display: flex;
+        justify-content: center;
+        flex-wrap: wrap;
+        gap: 0.5rem;
+        padding-block: 1rem;
+    }
+
+    & .slider__indicador {
+        width: 4.5rem;
+        aspect-ratio: 3 / 2;
+        border: 3px solid transparent;
+        background-color: #222;
+        background-size: cover;
+        background-position: center;
+        opacity: 0.6;
+        cursor: pointer;
+        transition:
+            opacity 0.2s,
+            border-color 0.2s;
+
+        &:hover {
+            opacity: 1;
+        }
+
+        &:nth-of-type(1) {
+            background-image: var(--galeria-1--thumb);
+        }
+        &:nth-of-type(2) {
+            background-image: var(--galeria-2--thumb);
+        }
+        &:nth-of-type(3) {
+            background-image: var(--galeria-3--thumb);
+        }
+        &:nth-of-type(4) {
+            background-image: var(--galeria-4--thumb);
+        }
+        &:nth-of-type(5) {
+            background-image: var(--galeria-5--thumb);
+        }
+    }
+
+    /* 3. La miniatura de la foto actual, resaltada */
+    & .slider__activador:nth-of-type(1):checked ~ .slider__indicadores .slider__indicador:nth-of-type(1),
+    & .slider__activador:nth-of-type(2):checked ~ .slider__indicadores .slider__indicador:nth-of-type(2),
+    & .slider__activador:nth-of-type(3):checked ~ .slider__indicadores .slider__indicador:nth-of-type(3),
+    & .slider__activador:nth-of-type(4):checked ~ .slider__indicadores .slider__indicador:nth-of-type(4),
+    & .slider__activador:nth-of-type(5):checked ~ .slider__indicadores .slider__indicador:nth-of-type(5) {
+        border-color: var(--slider-activo);
+        opacity: 1;
+    }
+
+    /* 4. Foco del teclado: el radio está oculto, así que se marca su miniatura */
+    & .slider__activador:nth-of-type(1):focus-visible ~ .slider__indicadores .slider__indicador:nth-of-type(1),
+    & .slider__activador:nth-of-type(2):focus-visible ~ .slider__indicadores .slider__indicador:nth-of-type(2),
+    & .slider__activador:nth-of-type(3):focus-visible ~ .slider__indicadores .slider__indicador:nth-of-type(3),
+    & .slider__activador:nth-of-type(4):focus-visible ~ .slider__indicadores .slider__indicador:nth-of-type(4),
+    & .slider__activador:nth-of-type(5):focus-visible ~ .slider__indicadores .slider__indicador:nth-of-type(5) {
+        outline: 3px solid var(--slider-activo);
+        outline-offset: 3px;
+    }
+}
+
+/* En móviles, miniaturas más pequeñas para que quepan en una fila */
+@media (max-width: 600px) {
+    article.galeria-slider .slider__indicador {
+        width: 3.5rem;
+    }
+}
+
+/* En pantallas anchas, la galería más alta */
+@media (min-width: 1023px) {
+    article.galeria-slider {
+        --slider-alto: 28rem;
+    }
+}
+
+/* Sin animación para quien la ha desactivado en su sistema */
+@media (prefers-reduced-motion: reduce) {
+    article.galeria-slider ul.galeria {
+        transition: none;
+    }
+}

@@ -1,0 +1,274 @@
+@charset "UTF-8";
+
+/*
+-----------------------------------------------------
+    --- Carrousel tipo Dock (solo CSS) ---
+-----------------------------------------------------
+    Cada <li> lleva su radio (el punto), sus dos flechas y su foto.
+    El radio marcado decide --actual y, con él, cada foto calcula su sitio:
+
+        --pos:  -1 izquierda | 0 centro | 1 derecha | el resto, ocultas
+*/
+
+ul.carrousel {
+    --total: 5; /* Número de fotos (mínimo 4) */
+    --ancho: 0.64; /* Ancho de la foto central: 64 % del carrousel */
+    --lateral: 0.6; /* Tamaño de las laterales respecto a la central */
+    --puntos: 3rem; /* Alto reservado para los puntos */
+
+    position: relative;
+    box-sizing: content-box;
+    aspect-ratio: calc(1.5 / var(--ancho)); /* Fotos en proporción 3:2 */
+    margin: 1rem 0;
+    padding: 0 0 var(--puntos);
+    overflow: hidden;
+    list-style: none;
+
+    /* 1. ¿Qué foto está en el centro? */
+    &:has(li:nth-child(1) > input:checked) {
+        --actual: 1;
+    }
+    &:has(li:nth-child(2) > input:checked) {
+        --actual: 2;
+    }
+    &:has(li:nth-child(3) > input:checked) {
+        --actual: 3;
+    }
+    &:has(li:nth-child(4) > input:checked) {
+        --actual: 4;
+    }
+    &:has(li:nth-child(5) > input:checked) {
+        --actual: 5;
+    }
+
+    /* 2. ¿Qué número tiene cada foto? */
+    & li:nth-child(1) {
+        --i: 1;
+    }
+    & li:nth-child(2) {
+        --i: 2;
+    }
+    & li:nth-child(3) {
+        --i: 3;
+    }
+    & li:nth-child(4) {
+        --i: 4;
+    }
+    & li:nth-child(5) {
+        --i: 5;
+    }
+
+    /* 3. Posición respecto al centro. mod() hace que dé la vuelta: tras la 5 va la 1 */
+    & li {
+        --pos: calc(mod(var(--i) - var(--actual) + 2, var(--total)) - 2);
+        --distancia: max(var(--pos), -1 * var(--pos)); /* Sin signo */
+
+        margin: 0;
+        padding: 0;
+    }
+
+    /* 4. Las fotos */
+    & figure.img-before {
+        position: absolute;
+        top: 0;
+        left: 50%;
+        z-index: calc(3 - var(--distancia));
+        width: calc(var(--ancho) * 100%);
+        height: auto;
+        aspect-ratio: 3 / 2;
+        margin: 0;
+        overflow: hidden;
+        border-radius: 0.75rem;
+
+        opacity: calc(2 - var(--distancia));
+        transform: translateX(calc(-50% + var(--pos) * 70%)) scale(calc(1 - min(var(--distancia), 1) * (1 - var(--lateral))));
+        transition:
+            transform 0.5s ease,
+            opacity 0.5s ease;
+    }
+
+    /* Al pasar por una lateral, crece un poco, como en el Dock */
+    & li:not(:has(> input:checked)) figure:hover {
+        --lateral: 0.7;
+    }
+
+    /* La etiqueta ocupa toda la foto: al pulsar una lateral, pasa al centro */
+    & figcaption {
+        position: static;
+
+        & label {
+            position: absolute;
+            inset: 0;
+            display: flex;
+            justify-content: center;
+            align-items: flex-end;
+            cursor: pointer;
+
+            & span {
+                width: 100%;
+                padding: 0.5em;
+                text-align: center;
+                color: #fff;
+                background-color: #000000b3;
+                opacity: 0;
+                transition: opacity 0.5s ease;
+            }
+        }
+    }
+
+    & li:has(> input:checked) figcaption span {
+        opacity: 1;
+    }
+
+    /* 5. Las flechas: solo se ven las de la foto central */
+    & .flecha {
+        display: none;
+        position: absolute;
+        top: calc((100% - var(--puntos)) / 2);
+        z-index: 10;
+        place-items: center;
+        width: 2.75rem;
+        height: 2.75rem;
+        border-radius: 50%;
+        background-color: #000000b3;
+        transform: translateY(-50%);
+        cursor: pointer;
+
+        &:hover {
+            background-color: #000;
+        }
+
+        &::before {
+            content: "";
+            width: 0.6rem;
+            height: 0.6rem;
+            border: solid #fff;
+            border-width: 0.2rem 0.2rem 0 0;
+        }
+
+        &.anterior {
+            left: 0.5rem;
+
+            &::before {
+                transform: translateX(25%) rotate(-135deg);
+            }
+        }
+
+        &.siguiente {
+            right: 0.5rem;
+
+            &::before {
+                transform: translateX(-25%) rotate(45deg);
+            }
+        }
+    }
+
+    & li:has(> input:checked) > .flecha {
+        display: grid;
+    }
+
+    /* 6. Los puntos: son los propios radios, en fila y centrados */
+    & input {
+        appearance: none;
+        position: absolute;
+        bottom: 0.5rem;
+        left: calc(50% + (var(--i) - (var(--total) + 1) / 2) * 1.75rem);
+        box-sizing: border-box;
+        width: 1.5rem;
+        height: 1.5rem;
+        margin: 0;
+        border: 0.45rem solid transparent; /* Punto pequeño, zona de clic grande */
+        border-radius: 50%;
+        background: #767676 padding-box;
+        transform: translateX(-50%);
+        transition: border-width 0.3s ease;
+        cursor: pointer;
+
+        &:checked {
+            border-width: 0.25rem;
+            background-color: #222;
+        }
+
+        &:focus-visible {
+            outline: 0.15rem solid #222;
+        }
+    }
+}
+
+@media (min-width: 768px) {
+    ul.carrousel {
+        --ancho: 0.5;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    ul.carrousel {
+        & figure.img-before,
+        & figcaption label span,
+        & input {
+            transition: none;
+        }
+    }
+}
+
+/* Fotos por defecto. Mobile First */
+ul.carrousel {
+    & .diapositiva-1::before {
+        background-image: var(--galeria-1--thumb);
+    }
+    & .diapositiva-2::before {
+        background-image: var(--galeria-2--thumb);
+    }
+    & .diapositiva-3::before {
+        background-image: var(--galeria-3--thumb);
+    }
+    & .diapositiva-4::before {
+        background-image: var(--galeria-4--thumb);
+    }
+    & .diapositiva-5::before {
+        background-image: var(--galeria-5--thumb);
+    }
+}
+
+@media (min-width: 768px) {
+    ul.carrousel {
+        & .diapositiva-1::before {
+            background-image: var(--galeria-1--medium);
+        }
+        & .diapositiva-2::before {
+            background-image: var(--galeria-2--medium);
+        }
+        & .diapositiva-3::before {
+            background-image: var(--galeria-3--medium);
+        }
+        & .diapositiva-4::before {
+            background-image: var(--galeria-4--medium);
+        }
+        & .diapositiva-5::before {
+            background-image: var(--galeria-5--medium);
+        }
+    }
+}
+
+@media (min-width: 1023px) {
+    ul.carrousel {
+        & .diapositiva-2::before {
+            background-image: var(--galeria-2--large);
+        }
+        & .diapositiva-3::before {
+            background-image: var(--galeria-3--large);
+        }
+        & .diapositiva-4::before {
+            background-image: var(--galeria-4--large);
+        }
+        & .diapositiva-5::before {
+            background-image: var(--galeria-5--large);
+        }
+    }
+}
+
+/*
+-----------------------------------------------------
+    --- Fin del Carrousel tipo Dock ---
+-----------------------------------------------------
+*/

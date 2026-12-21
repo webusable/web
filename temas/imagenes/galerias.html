@@ -28,7 +28,12 @@
         <!-- Ruta a nuestras hojas de estilos -->
         <link rel="stylesheet" href="../../assets/css/visibilidad.css" />
         <link rel="stylesheet" href="../../assets/css/vars.css" />
+
         <link rel="stylesheet" href="../../assets/css/images.css" />
+        <!-- Galería slider solo con CSS (después de images.css) -->
+        <link rel="stylesheet" href="../../assets/css/galeria-slider.css" />
+        <!-- Galería tipo Dock (solo CSS) -->
+        <link rel="stylesheet" href="../../assets/css/galeria-dock.css" />
 
         <link rel="stylesheet" href="../../assets/css/typografia.css" />
         <link rel="stylesheet" href="../../assets/css/menu.css" />
@@ -46,7 +51,6 @@
 
         <!-- Atropos -->
         <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/atropos@2.0.2/atropos.min.css" />
-        <link rel="stylesheet" href="../../assets/css/effects/atropos.css" />
 
         <!-- Título de la pestaña del navegador -->
         <title>Efectos con imágenes | UF1306</title>
@@ -200,10 +204,145 @@
                         </li>
                     </ul>
                 </article>
+
+                <article class="galeria-slider">
+                    <h3>Galería slider</h3>
+                    <p>Slider solo con CSS: botones de opción, etiquetas y :checked</p>
+
+                    <div class="slider">
+                        <!-- Un radio por foto: el marcado decide qué foto se ve -->
+                        <input class="slider__activador" type="radio" name="slider" id="slider-1" aria-label="Foto 1 de 5" checked />
+                        <input class="slider__activador" type="radio" name="slider" id="slider-2" aria-label="Foto 2 de 5" />
+                        <input class="slider__activador" type="radio" name="slider" id="slider-3" aria-label="Foto 3 de 5" />
+                        <input class="slider__activador" type="radio" name="slider" id="slider-4" aria-label="Foto 4 de 5" />
+                        <input class="slider__activador" type="radio" name="slider" id="slider-5" aria-label="Foto 5 de 5" />
+
+                        <!-- Flechas de cada foto: llevan al radio anterior y al siguiente -->
+                        <div class="slider__controles">
+                            <label class="slider__control slider__control--atras" for="slider-5" title="Foto anterior"></label>
+                            <label class="slider__control slider__control--adelante" for="slider-2" title="Foto siguiente"></label>
+                        </div>
+                        <div class="slider__controles">
+                            <label class="slider__control slider__control--atras" for="slider-1" title="Foto anterior"></label>
+                            <label class="slider__control slider__control--adelante" for="slider-3" title="Foto siguiente"></label>
+                        </div>
+                        <div class="slider__controles">
+                            <label class="slider__control slider__control--atras" for="slider-2" title="Foto anterior"></label>
+                            <label class="slider__control slider__control--adelante" for="slider-4" title="Foto siguiente"></label>
+                        </div>
+                        <div class="slider__controles">
+                            <label class="slider__control slider__control--atras" for="slider-3" title="Foto anterior"></label>
+                            <label class="slider__control slider__control--adelante" for="slider-5" title="Foto siguiente"></label>
+                        </div>
+                        <div class="slider__controles">
+                            <label class="slider__control slider__control--atras" for="slider-4" title="Foto anterior"></label>
+                            <label class="slider__control slider__control--adelante" for="slider-1" title="Foto siguiente"></label>
+                        </div>
+
+                        <!-- La pista con las fotos -->
+                        <ul class="galeria">
+                            <li>
+                                <figure class="img-before diapositiva-1">
+                                    <figcaption>Foto 1</figcaption>
+                                </figure>
+                            </li>
+                            <li>
+                                <figure class="img-before diapositiva-2">
+                                    <figcaption>Foto 2</figcaption>
+                                </figure>
+                            </li>
+                            <li>
+                                <figure class="img-before diapositiva-3">
+                                    <figcaption>Foto 3</figcaption>
+                                </figure>
+                            </li>
+                            <li>
+                                <figure class="img-before diapositiva-4">
+                                    <figcaption>Foto 4</figcaption>
+                                </figure>
+                            </li>
+                            <li>
+                                <figure class="img-before diapositiva-5">
+                                    <figcaption>Foto 5</figcaption>
+                                </figure>
+                            </li>
+                        </ul>
+
+                        <!-- Miniaturas: una por foto -->
+                        <div class="slider__indicadores">
+                            <label class="slider__indicador" for="slider-1" title="Foto 1"></label>
+                            <label class="slider__indicador" for="slider-2" title="Foto 2"></label>
+                            <label class="slider__indicador" for="slider-3" title="Foto 3"></label>
+                            <label class="slider__indicador" for="slider-4" title="Foto 4"></label>
+                            <label class="slider__indicador" for="slider-5" title="Foto 5"></label>
+                        </div>
+                    </div>
+                </article>
+
+                <article class="galeria-dock">
+                    <h3>Carrousel de imágenes</h3>
+                    <p>Carrousel tipo Dock solo con CSS</p>
+
+                    <ul class="carrousel">
+                        <li>
+                            <input type="radio" name="carrousel" id="foto-1" aria-label="Foto 1" checked />
+                            <label class="flecha anterior" for="foto-5" title="Anterior" aria-hidden="true"></label>
+                            <figure class="img-before diapositiva-1">
+                                <figcaption>
+                                    <label for="foto-1"><span>Foto 1</span></label>
+                                </figcaption>
+                            </figure>
+                            <label class="flecha siguiente" for="foto-2" title="Siguiente" aria-hidden="true"></label>
+                        </li>
+
+                        <li>
+                            <input type="radio" name="carrousel" id="foto-2" aria-label="Foto 2" />
+                            <label class="flecha anterior" for="foto-1" title="Anterior" aria-hidden="true"></label>
+                            <figure class="img-before diapositiva-2">
+                                <figcaption>
+                                    <label for="foto-2"><span>Foto 2</span></label>
+                                </figcaption>
+                            </figure>
+                            <label class="flecha siguiente" for="foto-3" title="Siguiente" aria-hidden="true"></label>
+                        </li>
+
+                        <li>
+                            <input type="radio" name="carrousel" id="foto-3" aria-label="Foto 3" />
+                            <label class="flecha anterior" for="foto-2" title="Anterior" aria-hidden="true"></label>
+                            <figure class="img-before diapositiva-3">
+                                <figcaption>
+                                    <label for="foto-3"><span>Foto 3</span></label>
+                                </figcaption>
+                            </figure>
+                            <label class="flecha siguiente" for="foto-4" title="Siguiente" aria-hidden="true"></label>
+                        </li>
+
+                        <li>
+                            <input type="radio" name="carrousel" id="foto-4" aria-label="Foto 4" />
+                            <label class="flecha anterior" for="foto-3" title="Anterior" aria-hidden="true"></label>
+                            <figure class="img-before diapositiva-4">
+                                <figcaption>
+                                    <label for="foto-4"><span>Foto 4</span></label>
+                                </figcaption>
+                            </figure>
+                            <label class="flecha siguiente" for="foto-5" title="Siguiente" aria-hidden="true"></label>
+                        </li>
+
+                        <li>
+                            <input type="radio" name="carrousel" id="foto-5" aria-label="Foto 5" />
+                            <label class="flecha anterior" for="foto-4" title="Anterior" aria-hidden="true"></label>
+                            <figure class="img-before diapositiva-5">
+                                <figcaption>
+                                    <label for="foto-5"><span>Foto 5</span></label>
+                                </figcaption>
+                            </figure>
+                            <label class="flecha siguiente" for="foto-1" title="Siguiente" aria-hidden="true"></label>
+                        </li>
+                    </ul>
+                </article>
             </section>
         </main>
         <footer id="footer"></footer>
-        <script type="module" src="../../assets/js/includes.html.js"></script>
 
         <!-- UF1306 Tema 2.- Efectos especiales en páginas web -->
 

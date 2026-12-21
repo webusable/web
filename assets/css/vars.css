@@ -182,4 +182,10 @@
     --carrousel-5--medium-large: url("https://pixfill.dev/768x512/11c09d/ffffff");
     --carrousel-5--large: url("https://pixfill.dev/1024x683/11c09d/ffffff");
     --carrousel-5--full: url("https://pixfill.dev/1920x1280/11c09d/ffffff");
+
+    --portada-contacto-thumb: url("../img/contact_1920-thumb.webp");
+    --portada-contacto-medium: url("../img/contact_1920-medium.webp");
+    --portada-contacto-medium-large: url("../img/contact_1920-medium-large.webp");
+    --portada-contacto-large: url("../img/contact_1920-large.webp");
+    --portada-contacto-origin: url("../img/contact_1920-origin.webp");
 }

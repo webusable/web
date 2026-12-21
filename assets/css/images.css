@@ -73,6 +73,43 @@ header.portada {
     }
 }
 
+body.contacto {
+    header.portada {
+        &::before {
+            background-image: var(--portada-contacto-thumb);
+        }
+    }
+
+    @media (min-width: 400px) {
+        header.portada {
+            &::before {
+                background-image: var(--portada-contacto-medium);
+            }
+        }
+    }
+    @media (min-width: 600px) {
+        header.portada {
+            &::before {
+                background-image: var(--portada-contacto-medium-large);
+            }
+        }
+    }
+    @media (min-width: 900px) {
+        header.portada {
+            &::before {
+                background-image: var(--portada-contacto-large);
+            }
+        }
+    }
+    @media (min-width: 1200px) {
+        header.portada {
+            &::before {
+                background-image: var(--portada-contacto-origin);
+            }
+        }
+    }
+}
+
 /*
 ------------------------------------------
     --- Galería de imágenes FlexBox --- 
